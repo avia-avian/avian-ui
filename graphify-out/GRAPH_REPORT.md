@@ -1,17 +1,17 @@
-# Graph Report - avian-ui  (2026-10-28)
+# Graph Report - avian-ui  (2026-11-27)
 
 ## Corpus Check
-- 208 files · ~113,685 words
+- 238 files · ~137,936 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 9, .dist 2, .css 2)
 
 ## Summary
-- 2575 nodes · 4456 edges · 269 communities (165 shown, 104 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 409 edges (avg confidence: 0.86)
+- 2737 nodes · 4640 edges · 295 communities (168 shown, 127 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 430 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `91b9c427`
+- Built from commit: `61b6d6f6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,62 +45,59 @@
 - workbench
 - with
 - u
-- 5. Modals, dropdowns and tabs
+- updateStateInner
 - AvianUi
 - step
 - kc
 - OverlayHintComponentsTest.php
 - l
 - g
-- TimelineComponentTest.php
-- s
+- o
 - bug.yml
 - addAttributes
 - Ii
 - TreeComponentTest.php
 - src/AvianUi.php
-- gs
+- DescriptionListComponentTest.php
 - An
-- tc
+- Wn
 - j
 - README.md
-- ne
+- R
 - DateRangeComponentTest.php
 - e
-- by
+- jt
 - require-dev
 - scripts
 - r
 - cn
-- R
-- flush
-- Illuminate\Support\Facades\Blade
-- nr
+- tc
+- Illuminate\Support\ServiceProvider
+- s
 - AvatarGroupComponentTest.php
 - CommandComponentTest.php
 - composer.json
 - destroyBetween
-- toString
-- nt
+- Jt
+- ExtraInputsComponentTest.php
 - updates
-- Pe
+- Ii
 - eq
 - go
-- zc
-- 5. Modals, dropdowns and tabs
+- NumberCurrencyComponentTest.php
 - dn
-- hg
+- AvianUiTest.php
 - Fr
 - app.php
 - changelog
-- Vi
+- replace
 - Ja
-- im
+- 5. Modals, dropdowns and tabs
 - psr-4
 - TestCase
 - addKeyboardShortcuts
 - allowsMarks
-- attachHandles
+- Illuminate\Support\Facades\Blade
 - Xt
 - gk
 - emojiSuggestion
@@ -109,10 +106,10 @@
 - docs/components/confirm.blade.php
 - dropdown.blade.php
 - hn
-- db
+- it
 - Release Notes
 - tw
-- sn
+- gp
 - update
 - docs/components/popover.blade.php
 - docs/components/drawer.blade.php
@@ -120,9 +117,9 @@
 - AvianUi
 - ensureMarks
 - appendMap
-- Br
+- AvianUiServiceProvider
 - canReplace
-- vt
+- hy
 - uc
 - tokenize
 - accordion.blade.php
@@ -194,14 +191,28 @@
 - tree/index.blade.php
 - node.blade.php
 - 3. Form components
-- Wd
+- docs/components/calendar.blade.php
 - Package Release
+- carousel.blade.php
 - Package Testing
+- docs/components/gallery.blade.php
 - Avian Ui
 - Avian Ui
-- md
+- sortable.blade.php
 - from
+- forms/color.blade.php
 - .claude/CLAUDE.md
+- forms/currency.blade.php
+- forms/number.blade.php
+- forms/otp.blade.php
+- forms/rating.blade.php
+- forms/tags.blade.php
+- Illuminate\Contracts\Auth\Authenticatable
+- applyTransaction
+- placeFloating
+- trackLivewire
+- views/components/calendar.blade.php
+- markDirty
 
 ## God Nodes (most connected - your core abstractions)
 1. `e()` - 85 edges
@@ -210,10 +221,10 @@
 4. `constructor()` - 43 edges
 5. `R()` - 40 edges
 6. `o()` - 30 edges
-7. `ts()` - 24 edges
-8. `AvianUi` - 24 edges
-9. `E()` - 20 edges
-10. `v()` - 19 edges
+7. `AvianUi` - 26 edges
+8. `ts()` - 24 edges
+9. `4. General components` - 21 edges
+10. `E()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Tooltips and popovers` --references--> `text()`  [INFERRED]
@@ -222,19 +233,19 @@
   CHANGELOG.md → public/js/avian-ui.js
 - `3. Form components` --references--> `size()`  [INFERRED]
   README.md → public/js/avian-ui-editor.js
-- `3. Form components` --references--> `sm()`  [INFERRED]
+- `Date ranges and wizards` --references--> `from()`  [INFERRED]
   README.md → public/js/avian-ui-editor.js
-- `5. Modals, dropdowns and tabs` --references--> `sm()`  [INFERRED]
+- `3. Form components` --references--> `sm()`  [INFERRED]
   README.md → public/js/avian-ui-editor.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (269 total, 104 thin omitted)
+## Communities (295 total, 127 thin omitted)
 
 ### Community 0 - "avian-ui-editor.js"
 Cohesion: 0.01
-Nodes (41): Ab(), Ad(), addHackNode(), addTextblockHacks(), applyInner(), applyTransaction(), compress(), computeWrapping() (+33 more)
+Nodes (41): Ab(), Ad(), addHackNode(), addTextblockHacks(), bi(), Br(), child(), compress() (+33 more)
 
 ### Community 1 - "avian-ui-editor-emoji.js"
 Cohesion: 0.06
@@ -242,83 +253,83 @@ Nodes (78): apply(), a(), Aa(), addProseMirrorPlugins(), addStorage(), Ae(), ao(
 
 ### Community 3 - "avian-ui-editor-code.js"
 Cohesion: 0.05
-Nodes (23): add(), addProseMirrorPlugins(), __addSublanguage(), addText(), closeAllNodes(), closeNode(), ee(), endScope() (+15 more)
+Nodes (23): add(), __addSublanguage(), addText(), closeAllNodes(), closeNode(), ee(), endScope(), finalize() (+15 more)
 
 ### Community 4 - "FormComponentsTest.php"
 Cohesion: 0.04
 Nodes (8): bindErrors(), {closure#37}(), {closure#45}(), {closure#5}(), {closure#56}(), {closure#6}(), {closure#60}(), {closure#7}()
 
 ### Community 5 - "ye"
-Cohesion: 0.12
-Nodes (15): done(), er(), Gg(), ir(), ye, move(), qg(), qk() (+7 more)
+Cohesion: 0.06
+Nodes (33): h(), buildProps(), can(), chain(), addInputRules(), createCan(), createChain(), done() (+25 more)
 
 ### Community 6 - "package.json"
 Cohesion: 0.06
 Nodes (47): description, devDependencies, esbuild@0.28.2, lowlight@3.3.0, @tiptap/core@3.32.0, @tiptap/extension-code-block-lowlight@3.32.0, @tiptap/extension-details@3.32.0, @tiptap/extension-emoji@3.32.0 (+39 more)
 
 ### Community 7 - "avian-ui.js"
-Cohesion: 0.04
-Nodes (12): copyText(), copyWithTextarea(), pos(), focusables(), formatDateValue(), pad(), placeFloating(), tiptapFlush() (+4 more)
+Cohesion: 0.03
+Nodes (18): copyText(), copyWithTextarea(), pos(), focusables(), format(), formatDateValue(), group(), itemLabel() (+10 more)
 
 ### Community 8 - "v"
 Cohesion: 0.06
-Nodes (50): Anti-Patterns, Examples, Package Scaffold, Primary Goal, Provider Wiring, References, Workflow, Anti-Patterns (+42 more)
+Nodes (49): Anti-Patterns, Examples, Package Scaffold, Primary Goal, Provider Wiring, References, Workflow, Anti-Patterns (+41 more)
 
 ### Community 9 - "with"
 Cohesion: 0.06
 Nodes (35): concurrency, cancel-in-progress, group, laravel, testbench, jobs, tests, include (+27 more)
 
 ### Community 10 - "node"
-Cohesion: 0.13
-Nodes (19): after(), before(), blockRange(), connectSelection(), doc(), end(), index(), indexAfter() (+11 more)
+Cohesion: 0.07
+Nodes (35): after(), Ba(), before(), blockRange(), check(), connectSelection(), doc(), end() (+27 more)
 
 ### Community 11 - "addProseMirrorPlugins"
 Cohesion: 0.06
-Nodes (38): $0(), addProseMirrorPlugins(), al(), Bh(), Bw(), c1(), dd(), F0() (+30 more)
+Nodes (34): $0(), addProseMirrorPlugins(), al(), Bh(), Bw(), c1(), dd(), dr() (+26 more)
 
 ### Community 12 - "n"
-Cohesion: 0.09
-Nodes (29): bg(), dw(), endOfTextblock(), $g(), get(), handlePaste(), Jh(), Kh() (+21 more)
+Cohesion: 0.15
+Nodes (19): cb(), coordsAtPos(), db(), dw(), gm(), handlePaste(), Jh(), Kh() (+11 more)
 
 ### Community 13 - "EditorComponentTest.php"
 Cohesion: 0.11
 Nodes (21): {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#17}(), {closure#19}(), {closure#2}(), {closure#20}() (+13 more)
 
 ### Community 14 - ".session"
-Cohesion: 0.07
-Nodes (21): {closure#4}(), {closure#10}(), {closure#21}(), {closure#32}(), {closure#34}(), {closure#46}(), {closure#47}(), {closure#57}() (+13 more)
+Cohesion: 0.09
+Nodes (22): {closure#10}(), {closure#21}(), {closure#32}(), {closure#34}(), {closure#46}(), {closure#47}(), {closure#57}(), {closure#58}() (+14 more)
 
 ### Community 16 - "e"
-Cohesion: 0.17
-Nodes (24): addCommands(), bp(), Cp(), gw(), jw(), kp(), Kw(), me() (+16 more)
+Cohesion: 0.12
+Nodes (29): addCommands(), bp(), Cp(), En(), gw(), jw(), kp(), Kw() (+21 more)
 
 ### Community 17 - "FilterChipComponentTest.php"
-Cohesion: 0.07
-Nodes (3): {closure#16}(), {closure#17}(), {closure#19}()
+Cohesion: 0.06
+Nodes (4): {closure#16}(), {closure#17}(), {closure#19}(), {closure#4}()
 
 ### Community 18 - "DocsTest.php"
-Cohesion: 0.09
-Nodes (15): avianUiDocsPages(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}() (+7 more)
+Cohesion: 0.13
+Nodes (13): avianUiDocsPages(), {closure#12}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}(), {closure#20}(), {closure#3}() (+5 more)
 
 ### Community 19 - "createPlugin"
 Cohesion: 0.10
 Nodes (26): applyChangedRangesRecompute(), buildFullSet(), buildMergedSet(), ck(), createPlugin(), Eb(), ff(), getHTML() (+18 more)
 
 ### Community 20 - "ts"
-Cohesion: 0.17
-Nodes (23): Ar(), as(), cs(), de(), ds(), g(), o(), Er() (+15 more)
+Cohesion: 0.16
+Nodes (25): Ar(), as(), Be(), cs(), de(), ds(), g(), Er() (+17 more)
 
 ### Community 21 - "constructor"
-Cohesion: 0.06
-Nodes (45): applyAspectRatio(), applyConstraints(), applyInitialSize(), calculateNewDimensions(), configure(), constructor(), createCommandManager(), createContainer() (+37 more)
+Cohesion: 0.05
+Nodes (45): applyAspectRatio(), applyConstraints(), applyInitialSize(), attachHandles(), calculateNewDimensions(), configure(), constructor(), createCommandManager() (+37 more)
 
 ### Community 22 - "update"
-Cohesion: 0.12
-Nodes (24): add(), addInner(), bm(), Ht(), computeAttrs(), content(), create(), createAndFill() (+16 more)
+Cohesion: 0.14
+Nodes (20): add(), addInner(), bm(), Ht(), content(), forChild(), Ft(), getMirror() (+12 more)
 
 ### Community 23 - "fS"
-Cohesion: 0.15
-Nodes (14): ar(), aw(), B0(), cl(), cw(), dS(), fd(), fS() (+6 more)
+Cohesion: 0.07
+Nodes (33): addInputRules(), addPasteRules(), ar(), aw(), B0(), bS(), ch(), cl() (+25 more)
 
 ### Community 24 - "addElement"
 Cohesion: 0.15
@@ -329,8 +340,8 @@ Cohesion: 0.13
 Nodes (3): User, UserFactory, DatabaseSeeder
 
 ### Community 26 - "E"
-Cohesion: 0.17
-Nodes (21): C(), E(), ae(), ce(), D(), ge(), H(), Me() (+13 more)
+Cohesion: 0.30
+Nodes (13): E(), ae(), ce(), D(), ge(), H(), Me(), P() (+5 more)
 
 ### Community 27 - "workbench"
 Cohesion: 0.09
@@ -341,12 +352,12 @@ Cohesion: 0.10
 Nodes (20): jobs, update, name, permissions, contents, types, name, uses (+12 more)
 
 ### Community 29 - "u"
-Cohesion: 0.27
-Nodes (10): a1(), b1(), Ca(), dp(), fp(), gf(), l1(), c() (+2 more)
+Cohesion: 0.43
+Nodes (7): a1(), dp(), fp(), gf(), l1(), c(), u()
 
-### Community 30 - "5. Modals, dropdowns and tabs"
-Cohesion: 0.18
-Nodes (11): ag(), mn(), focus(), gn(), lg(), Ru(), size(), toast() (+3 more)
+### Community 30 - "updateStateInner"
+Cohesion: 0.12
+Nodes (18): ag(), mn(), cu(), domSelection(), domSelectionRange(), focus(), Fu(), fy() (+10 more)
 
 ### Community 32 - "step"
 Cohesion: 0.29
@@ -361,20 +372,16 @@ Cohesion: 0.13
 Nodes (4): {closure#10}(), {closure#11}(), {closure#12}(), renderPopover()
 
 ### Community 35 - "l"
-Cohesion: 0.18
-Nodes (17): addNodeView(), ap(), ay(), l(), e1(), ip(), lp(), lr() (+9 more)
+Cohesion: 0.14
+Nodes (21): addNodeView(), ap(), ay(), l(), e1(), ip(), lp(), lr() (+13 more)
 
 ### Community 36 - "g"
-Cohesion: 0.10
-Nodes (26): Ce(), he(), hr(), Ir(), g(), o(), t(), Jt() (+18 more)
+Cohesion: 0.16
+Nodes (14): Ce(), hr(), Ir(), g(), o(), t(), kr(), pt() (+6 more)
 
-### Community 37 - "TimelineComponentTest.php"
-Cohesion: 0.06
-Nodes (3): OrderStatus, Pending, Shipped
-
-### Community 39 - "s"
-Cohesion: 0.11
-Nodes (17): h(), chain(), createChain(), ed(), fillBefore(), s(), iy(), ji() (+9 more)
+### Community 39 - "o"
+Cohesion: 0.16
+Nodes (12): by(), get(), inline(), be, ky(), o(), Lt(), ms() (+4 more)
 
 ### Community 40 - "bug.yml"
 Cohesion: 0.13
@@ -385,44 +392,44 @@ Cohesion: 0.25
 Nodes (8): addAttributes(), addGlobalAttributes(), h1(), m1(), $p(), ve(), vh(), Zp()
 
 ### Community 42 - "Ii"
-Cohesion: 0.22
-Nodes (10): I(), Ii(), q(), Rn(), n(), Ta(), j(), ui() (+2 more)
+Cohesion: 0.25
+Nodes (8): I(), Rn(), n(), Ta(), j(), ui(), di(), ri()
 
 ### Community 43 - "TreeComponentTest.php"
 Cohesion: 0.29
 Nodes (12): {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}() (+4 more)
 
-### Community 45 - "gs"
-Cohesion: 0.20
-Nodes (14): addInputRules(), addPasteRules(), bS(), ch(), fh(), gs(), hh(), ke() (+6 more)
+### Community 45 - "DescriptionListComponentTest.php"
+Cohesion: 0.12
+Nodes (3): OrderStatus, Pending, Shipped
 
 ### Community 46 - "An"
 Cohesion: 0.23
 Nodes (14): An(), Or(), Do(), Gb(), hf(), jb(), mf(), ol() (+6 more)
 
-### Community 47 - "tc"
-Cohesion: 0.08
-Nodes (37): Cc(), close(), closeFrontierNode(), delete(), dropNode(), ec(), fc(), findCloseLevel() (+29 more)
+### Community 47 - "Wn"
+Cohesion: 0.24
+Nodes (14): Cc(), close(), closeFrontierNode(), dropNode(), fc(), findCloseLevel(), findFittable(), fit() (+6 more)
 
 ### Community 48 - "j"
-Cohesion: 0.14
-Nodes (14): _a(), Cr(), en(), j(), jn(), k(), le(), M() (+6 more)
+Cohesion: 0.20
+Nodes (10): _a(), Cr(), en(), j(), jn(), le(), M(), c() (+2 more)
 
 ### Community 49 - "README.md"
 Cohesion: 0.09
 Nodes (19): Contribution Guide, Guidelines, Lint, Process, Setup, Tests, Reporting a Vulnerability, Security Policy (+11 more)
 
-### Community 50 - "ne"
-Cohesion: 0.22
-Nodes (15): eg(), fe(), Gc(), ju(), Mc(), ne(), ng(), og() (+7 more)
+### Community 50 - "R"
+Cohesion: 0.05
+Nodes (63): au(), cg(), Ci(), deselectNode(), dg(), disconnectSelection(), domAfterPos(), domFromPos() (+55 more)
 
 ### Community 52 - "e"
-Cohesion: 0.13
-Nodes (20): AS(), e(), En(), Ep(), ES(), forEach(), forEachCell(), forEachSet() (+12 more)
+Cohesion: 0.14
+Nodes (19): AS(), e(), ea(), Ep(), ES(), forEach(), forEachCell(), forEachSet() (+11 more)
 
-### Community 53 - "by"
-Cohesion: 0.10
-Nodes (21): bi(), by(), coordsAtPos(), domSelection(), domSelectionRange(), fy(), getDesc(), jt() (+13 more)
+### Community 53 - "jt"
+Cohesion: 0.17
+Nodes (13): bg(), endOfTextblock(), $g(), jt(), Ki(), localPosFromDOM(), mg(), my() (+5 more)
 
 ### Community 54 - "require-dev"
 Cohesion: 0.17
@@ -434,23 +441,19 @@ Nodes (12): scripts, analyse, build, clear, lint, lint:check, post-autoload-dump
 
 ### Community 57 - "r"
 Cohesion: 0.11
-Nodes (22): am(), n(), dc(), descendants(), dn(), Fa(), r(), r() (+14 more)
+Nodes (21): am(), n(), D0(), descendants(), Fa(), r(), r(), getObj() (+13 more)
 
 ### Community 58 - "cn"
-Cohesion: 0.25
-Nodes (9): Br(), cn(), d(), G(), l(), ln(), on(), s() (+1 more)
+Cohesion: 0.18
+Nodes (12): addProseMirrorPlugins(), Br(), cn(), d(), G(), l(), ln(), on() (+4 more)
 
-### Community 59 - "R"
-Cohesion: 0.29
-Nodes (8): deselectNode(), domAfterPos(), domFromPos(), ey(), parseRule(), R(), selectNode(), setSelection()
+### Community 60 - "tc"
+Cohesion: 0.21
+Nodes (15): b1(), Ca(), ec(), jr(), L0(), $n(), O(), Ot() (+7 more)
 
-### Community 60 - "flush"
-Cohesion: 0.16
-Nodes (14): disconnectSelection(), dy(), flush(), flushSoon(), forceFlush(), ignoreSelectionChange(), onSelectionChange(), pendingRecords() (+6 more)
-
-### Community 62 - "nr"
-Cohesion: 0.25
-Nodes (8): addInputRules(), gu(), nr(), oy(), pasteHTML(), pasteText(), ry(), Wi()
+### Community 62 - "s"
+Cohesion: 0.18
+Nodes (12): cm(), computeAttrs(), create(), createAndFill(), fillBefore(), s(), ic(), lm() (+4 more)
 
 ### Community 63 - "AvatarGroupComponentTest.php"
 Cohesion: 0.27
@@ -468,21 +471,17 @@ Nodes (9): authors, description, homepage, keywords, license, minimum-stability,
 Cohesion: 0.27
 Nodes (10): destroyBetween(), destroyRest(), eo(), findNodeMatch(), isLocked(), matchesNode(), recreateWrapper(), syncToMarks() (+2 more)
 
-### Community 69 - "toString"
-Cohesion: 0.21
-Nodes (11): Ba(), check(), endIndex(), hasProtocol(), render(), startIndex(), toFormattedHref(), toFormattedObject() (+3 more)
-
-### Community 70 - "nt"
-Cohesion: 0.38
-Nodes (7): au(), Du(), Hu(), Ni(), nt(), vg(), wt()
+### Community 69 - "Jt"
+Cohesion: 0.15
+Nodes (14): o(), he(), Jt(), o(), qt(), Rt(), i(), o() (+6 more)
 
 ### Community 72 - "updates"
 Cohesion: 0.25
 Nodes (7): interval, updates, directory, labels, package-ecosystem, schedule, version
 
-### Community 73 - "Pe"
-Cohesion: 0.25
-Nodes (8): dr(), Jk(), Nn(), pd(), Pe(), Us(), wo(), xo()
+### Community 73 - "Ii"
+Cohesion: 0.21
+Nodes (13): C(), t(), V(), f(), h(), Ii(), k(), q() (+5 more)
 
 ### Community 74 - "eq"
 Cohesion: 0.29
@@ -492,41 +491,33 @@ Nodes (8): addToSet(), eq(), hasMarkup(), isInSet(), removeFromSet(), rr(), same
 Cohesion: 0.25
 Nodes (8): bf(), cd(), go(), has(), ik(), lk(), ok(), sk()
 
-### Community 76 - "zc"
-Cohesion: 0.18
-Nodes (11): cg(), Ci(), gi(), Lu(), mg(), mi(), Pu(), Qe() (+3 more)
-
-### Community 77 - "5. Modals, dropdowns and tabs"
-Cohesion: 0.33
-Nodes (6): 1. Include the assets, 2. Theming, 6. Configuration, 7. Previewing the library, Colors, Usage
-
 ### Community 78 - "dn"
-Cohesion: 0.40
-Nodes (5): Jm(), si(), Te(), um(), vm()
-
-### Community 79 - "hg"
 Cohesion: 0.29
-Nodes (8): dg(), fg(), hg(), Hi(), Iu(), mu(), posAtCoords(), ug()
+Nodes (8): dc(), dn(), Jc(), Jm(), si(), Te(), um(), vm()
+
+### Community 79 - "AvianUiTest.php"
+Cohesion: 0.17
+Nodes (3): {closure#10}(), {closure#11}(), {closure#9}()
 
 ### Community 80 - "Fr"
-Cohesion: 0.39
-Nodes (8): Fr(), gm(), Hr(), renderSpec(), serializeFragment(), serializeMark(), serializeNode(), serializeNodeInner()
+Cohesion: 0.48
+Nodes (7): Fr(), Hr(), renderSpec(), serializeFragment(), serializeMark(), serializeNode(), serializeNodeInner()
 
 ### Community 82 - "changelog"
 Cohesion: 0.29
 Nodes (6): labels, title, changelog, categories, exclude, labels
 
-### Community 83 - "Vi"
-Cohesion: 0.40
-Nodes (5): fi(), Ku(), Vi(), Wu(), zg()
+### Community 83 - "replace"
+Cohesion: 0.18
+Nodes (11): delete(), hc(), insert(), openMore(), qn(), Qp(), replace(), replaceWith() (+3 more)
 
 ### Community 84 - "Ja"
 Cohesion: 0.33
 Nodes (7): findDiffEnd(), findDiffStart(), Ga(), Ja(), qa(), qw(), Xa()
 
-### Community 85 - "im"
-Cohesion: 0.25
-Nodes (9): cm(), Ha(), im(), nm(), om(), parse(), rc(), rm() (+1 more)
+### Community 85 - "5. Modals, dropdowns and tabs"
+Cohesion: 0.12
+Nodes (17): Ha(), im(), nm(), om(), rc(), rm(), size(), sm() (+9 more)
 
 ### Community 86 - "psr-4"
 Cohesion: 0.33
@@ -539,10 +530,6 @@ Nodes (6): addKeyboardShortcuts(), Gt(), ignoreMutation(), ll(), m0(), Tn()
 ### Community 89 - "allowsMarks"
 Cohesion: 0.33
 Nodes (6): allowedMarks(), allowsMarks(), allowsMarkType(), checkContent(), createChecked(), validContent()
-
-### Community 90 - "attachHandles"
-Cohesion: 0.33
-Nodes (6): attachHandles(), createHandle(), handleEditorUpdate(), handleResizeStart(), positionHandle(), removeHandles()
 
 ### Community 91 - "Xt"
 Cohesion: 0.33
@@ -576,25 +563,25 @@ Nodes (4): duplicate({{ $record->id }}), avian-ui::docs.partials.example, avian-
 Cohesion: 0.40
 Nodes (5): atEnd(), atStart(), findFrom(), hn(), near()
 
-### Community 99 - "db"
-Cohesion: 0.60
-Nodes (5): cb(), db(), kl(), qd(), ub()
+### Community 99 - "it"
+Cohesion: 0.25
+Nodes (8): F0(), fk(), it(), j0(), q0(), U0(), Ud(), V0()
 
 ### Community 100 - "Release Notes"
-Cohesion: 0.18
-Nodes (10): Added, Added, Changed, Fixed, Fixed, Release Notes, Unreleased, [v0.1.0](https://github.com/avia-avian/avian-ui/releases/tag/v0.1.0) - 2026-09-24 (+2 more)
+Cohesion: 0.13
+Nodes (14): Added, Added, Added, Added, Changed, Fixed, Fixed, Release Notes (+6 more)
 
 ### Community 101 - "tw"
 Cohesion: 0.50
 Nodes (5): ew(), $h(), Nw(), tw(), valid()
 
-### Community 102 - "sn"
-Cohesion: 0.22
-Nodes (9): fromSchema(), gp(), Ka(), marksFromSchema(), nodesFromSchema(), sn(), updateState(), Vw() (+1 more)
+### Community 102 - "gp"
+Cohesion: 0.50
+Nodes (5): fromSchema(), gp(), Ka(), marksFromSchema(), nodesFromSchema()
 
 ### Community 103 - "update"
-Cohesion: 0.11
-Nodes (23): Ai(), Bu(), computeTarget(), dragend(), dragleave(), dragover(), drop(), ig() (+15 more)
+Cohesion: 0.08
+Nodes (31): Ai(), Bu(), computeTarget(), dragend(), dragleave(), dragover(), drop(), getDesc() (+23 more)
 
 ### Community 104 - "docs/components/popover.blade.php"
 Cohesion: 0.40
@@ -616,17 +603,13 @@ Nodes (4): addStoredMark(), ensureMarks(), removeStoredMark(), setStoredMarks()
 Cohesion: 0.50
 Nodes (4): appendMap(), appendMapping(), appendMappingInverted(), setMirror()
 
-### Community 110 - "Br"
-Cohesion: 0.67
-Nodes (3): Br(), child(), findIndex()
-
 ### Community 111 - "canReplace"
 Cohesion: 0.50
 Nodes (4): canAppend(), canReplace(), canReplaceWith(), contentMatchAt()
 
-### Community 112 - "vt"
-Cohesion: 0.18
-Nodes (12): Be(), t(), Ja(), ki(), Ma(), os(), Tt(), vt() (+4 more)
+### Community 112 - "hy"
+Cohesion: 0.50
+Nodes (4): fo(), hy(), ld(), $y()
 
 ### Community 113 - "uc"
 Cohesion: 0.50
@@ -845,8 +828,8 @@ Cohesion: 0.67
 Nodes (3): findCell(), nextCell(), rectBetween()
 
 ### Community 168 - "Avian Ui"
-Cohesion: 0.25
-Nodes (7): 1. Inspect the Laravel app context, Anti-patterns, Avian Ui, Examples, Primary Goal, Rules, References, and Templates, Workflow
+Cohesion: 0.22
+Nodes (8): image(), 1. Inspect the Laravel app context, Anti-patterns, Avian Ui, Examples, Primary Goal, Rules, References, and Templates, Workflow
 
 ### Community 172 - "Package Compatibility"
 Cohesion: 0.29
@@ -865,16 +848,28 @@ Cohesion: 0.29
 Nodes (6): Anti-Patterns, Examples, Package Compatibility, Primary Goal, References, Workflow
 
 ### Community 187 - "3. Form components"
-Cohesion: 0.18
-Nodes (18): Added, [v1.1.0](https://github.com/avia-avian/avian-ui/compare/v1.0.0...v1.1.0) - 2026-10-21, children(), clear(), value(), empty(), head(), inline() (+10 more)
+Cohesion: 0.16
+Nodes (20): children(), clear(), value(), empty(), head(), invert(), name(), text() (+12 more)
+
+### Community 189 - "docs/components/calendar.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
 
 ### Community 190 - "Package Release"
 Cohesion: 0.29
 Nodes (6): Anti-Patterns, Examples, Package Release, Primary Goal, References, Workflow
 
+### Community 191 - "carousel.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
 ### Community 192 - "Package Testing"
 Cohesion: 0.29
 Nodes (6): Anti-Patterns, Examples, Package Testing, Primary Goal, References, Workflow
+
+### Community 265 - "docs/components/gallery.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
 
 ### Community 266 - "Avian Ui"
 Cohesion: 0.33
@@ -884,32 +879,60 @@ Nodes (5): Avian Ui, graphify, Local Skills, Package Conventions, Quick Commands
 Cohesion: 0.40
 Nodes (4): Avian Ui, Local Skills, Package Conventions, Quick Commands
 
-### Community 268 - "md"
+### Community 268 - "sortable.blade.php"
 Cohesion: 0.50
-Nodes (4): D0(), gd(), I0(), md()
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
 
 ### Community 269 - "from"
+Cohesion: 0.40
+Nodes (5): from(), fromArray(), end(), move(), Date ranges and wizards
+
+### Community 270 - "forms/color.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
+### Community 272 - "forms/currency.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
+### Community 273 - "forms/number.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
+### Community 274 - "forms/otp.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
+### Community 275 - "forms/rating.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
+### Community 276 - "forms/tags.blade.php"
+Cohesion: 0.50
+Nodes (3): avian-ui::docs.partials.example, avian-ui::docs.partials.header, avian-ui::docs.partials.props
+
+### Community 278 - "applyTransaction"
 Cohesion: 0.67
-Nodes (3): from(), fromArray(), Date ranges and wizards
+Nodes (3): applyInner(), applyTransaction(), filterTransaction()
 
 ## Knowledge Gaps
-- **167 isolated node(s):** `delete({{ $id }})`, `delete({{ $id }})`, `applyFilters`, `sortBy(@js($sort))`, `orders.partials.lines` (+162 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1120 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **104 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **198 isolated node(s):** `delete({{ $id }})`, `$set(`, `delete({{ $id }})`, `applyFilters`, `sortBy(@js($sort))` (+193 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1237 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **127 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `ma()` connect `avian-ui-editor-emoji.js` to `avian-ui-editor.js`, `update`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 54 inferred relationships involving `e()` (e.g. with `$0()` and `addKeyboardShortcuts()`) actually correct?**
   _`e()` has 54 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `delete({{ $id }})`, `delete({{ $id }})`, `applyFilters` to the rest of the system?**
-  _167 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `delete({{ $id }})`, `$set(`, `delete({{ $id }})` to the rest of the system?**
+  _198 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avian-ui-editor.js` be split into smaller, more focused modules?**
   _Cohesion score 0.009189730386898376 - nodes in this community are weakly interconnected._
 - **Why does `d()` connect `cn` to `avian-ui-editor.js`, `avian-ui-editor-emoji.js`, `avian-ui-editor-code.js`, `g`, `ts`, `E`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Are the 37 inferred relationships involving `n()` (e.g. with `avian-ui-editor.js` and `bg()`) actually correct?**
   _`n()` has 37 INFERRED edges - model-reasoned connections that need verification._
 - **Should `avian-ui-editor-emoji.js` be split into smaller, more focused modules?**

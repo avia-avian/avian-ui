@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [v1.3.0](https://github.com/avia-avian/avian-ui/compare/v1.2.0...v1.3.0) - 2026-11-27
+
 ### Added
 
 - A toast helper: `return back()->toast('Order saved.')` on any redirect, or `AvianUi::toast($message, $variant, title:, duration:, now:)` from anywhere. Each call adds a toast instead of replacing the last, and `now: true` shows it on the current request. Flashed toasts keep their `duration`.
@@ -22,6 +24,7 @@
 ### Fixed
 
 - `searchable-select` no longer fires `input` / `change` when the option that is already selected is picked again, so it no longer submits a form or sends a Livewire request for nothing.
+- A table with `sticky-columns` inside another Alpine component no longer shares its frozen-column state with the other tables on the page.
 
 ## [v1.2.0](https://github.com/avia-avian/avian-ui/compare/v1.1.0...v1.2.0) - 2026-10-28
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [v1.4.0](https://github.com/avia-avian/avian-ui/compare/v1.3.0...v1.4.0) - 2026-11-27
+
 ### Changed
 
 - `color` opens its own picker panel instead of the browser's colour dialog, so it looks the same everywhere: a saturation and brightness area, a hue slider, and an eyedropper in browsers that support one. It works with mouse, touch and keyboard, and still submits `#rrggbb`. Dragging in the panel updates the preview live but hands the colour to `wire:model` once, on release, and a closed panel no longer listens to page scrolling.

@@ -1,6 +1,7 @@
 {{--
-    A colour field: a swatch that opens the browser's colour picker next to
-    a hex text box, plus optional preset swatches.
+    A colour field: a swatch that opens a colour picker (a saturation and
+    brightness area, a hue slider and, where the browser has one, an
+    eyedropper) next to a hex text box, plus optional preset swatches.
 
         <x-avian::color name="brand_color" label="Brand colour" value="#008d4c" />
         <x-avian::color name="label_color" :swatches="['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6']" />
@@ -59,29 +60,38 @@
 
 <x-avian-ui::field :bare="! $field" :label="$label" :for="$inputId" :hint="$hint" :error="$inputError" :required="$required">
     <div
-        x-data="auiColor()"
+        x-data="auiColor({{ Illuminate\Support\Js::from([
+            'messages' => [
+                'area' => __('avian-ui::messages.color_area_value'),
+            ],
+        ]) }})"
         x-modelable="value"
         {{ $modelAttributes }}
         data-aui-value="{{ $current }}"
+        x-on:click.outside="hide()"
+        x-on:focusout="leave($event)"
+        x-on:keydown.escape="if (open) { $event.stopPropagation(); hide(true) }"
         {{ $rootAttributes->class([
             'aui-color',
             'aui-color-'.$size => filled($size),
             'is-disabled' => $disabled,
         ]) }}
     >
-        <div class="aui-color-control">
-            <label class="aui-color-swatch" style="--aui-color-value: {{ $pickerValue }}" x-bind:style="{ '--aui-color-value': picker }">
-                <input
-                    type="color"
-                    class="aui-color-picker"
-                    value="{{ $pickerValue }}"
-                    x-bind:value="picker"
-                    x-on:input="value = $event.target.value"
-                    tabindex="-1"
-                    aria-hidden="true"
-                    @disabled($disabled)
-                >
-            </label>
+        <div class="aui-color-control" x-ref="control">
+            <button
+                type="button"
+                class="aui-color-swatch"
+                x-ref="trigger"
+                style="--aui-color-value: {{ $pickerValue }}"
+                x-bind:style="{ '--aui-color-value': picker }"
+                x-on:click="toggle()"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                x-bind:aria-expanded="open ? 'true' : 'false'"
+                @if (filled($inputId)) aria-controls="{{ $inputId }}-picker" @endif
+                aria-label="{{ __('avian-ui::messages.color_choose') }}"
+                @disabled($disabled)
+            ></button>
 
             <input
                 {{ $inputAttributes->class([
@@ -107,6 +117,59 @@
                 x-on:input="value = $event.target.value"
                 x-on:change="settle()"
             >
+        </div>
+
+        <div
+            x-ref="panel"
+            @if (filled($inputId)) id="{{ $inputId }}-picker" @endif
+            class="aui-color-panel"
+            role="dialog"
+            aria-label="{{ __('avian-ui::messages.color_picker') }}"
+            x-cloak
+            x-show="open"
+            x-bind:style="{ top: top + 'px', left: left + 'px', '--aui-color-value': picker, '--aui-color-hue': 'hsl(' + hue + ', 100%, 50%)' }"
+        >
+            <div class="aui-color-area" x-ref="area" x-on:pointerdown="areaDown($event)">
+                <div
+                    class="aui-color-area-thumb"
+                    x-ref="thumb"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="{{ __('avian-ui::messages.color_area') }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    x-bind:aria-valuenow="Math.round(sat * 100)"
+                    x-bind:aria-valuetext="areaText"
+                    x-bind:style="{ left: (sat * 100) + '%', top: ((1 - bright) * 100) + '%' }"
+                    x-on:keydown="areaKey($event)"
+                ></div>
+            </div>
+
+            <input
+                type="range"
+                class="aui-color-hue"
+                min="0"
+                max="359"
+                step="1"
+                aria-label="{{ __('avian-ui::messages.color_hue') }}"
+                x-bind:value="hue"
+                x-on:input="pickHue($event.target.value)"
+            >
+
+            <div class="aui-color-panel-footer">
+                <span class="aui-color-preview" aria-hidden="true"></span>
+                <span class="aui-color-panel-hex" x-text="picker"></span>
+                <button
+                    type="button"
+                    class="aui-color-eyedropper"
+                    x-show="canEyedrop"
+                    x-on:click="eyedrop()"
+                    aria-label="{{ __('avian-ui::messages.color_eyedropper') }}"
+                    title="{{ __('avian-ui::messages.color_eyedropper') }}"
+                >
+                    <i class="fas fa-eye-dropper" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
 
         @if (count($swatches) > 0)

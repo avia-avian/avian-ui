@@ -4,6 +4,7 @@
 
 ### Changed
 
+- `color` opens its own picker panel instead of the browser's colour dialog, so it looks the same everywhere: a saturation and brightness area, a hue slider, and an eyedropper in browsers that support one. It works with mouse, touch and keyboard, and still submits `#rrggbb`.
 - `sortable` drags feel smoother: a lifted, slightly tilted copy of the item follows the pointer while a dashed slot marks where it will land, the other items slide out of the way instead of jumping (on keyboard moves too), and the copy glides into place on drop. Motion is off under `prefers-reduced-motion`.
 
 ## [v1.3.0](https://github.com/avia-avian/avian-ui/compare/v1.2.0...v1.3.0) - 2026-11-27

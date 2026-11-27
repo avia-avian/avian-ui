@@ -11,7 +11,7 @@
         ['error', 'string|null', 'null', 'Force an error message; otherwise read from $errors.'],
         ['error-bag', 'string|null', 'null', 'Named error bag to read from.'],
         ['required', 'bool', 'false', 'Asterisk on the label + native required attribute.'],
-        ['disabled', 'bool', 'false', 'Disables the picker, text box and swatches.'],
+        ['disabled', 'bool', 'false', 'Disables the picker button, text box and swatches.'],
         ['field', 'bool', 'true', 'Set :field="false" to render just the control, without label, hint or error.'],
     ];
 
@@ -47,10 +47,11 @@
     ];
 @endphp
 
-@include('avian-ui::docs.partials.header', ['title' => 'Color', 'subtitle' => 'Colour picker with hex input'])
+@include('avian-ui::docs.partials.header', ['title' => 'Color', 'subtitle' => 'Custom colour picker with hex input'])
 <p class="aui-showcase-lead">
-    A colour field: a swatch that opens the browser's colour picker, next to a hex text box people can type
-    or paste into. Add <code>:swatches</code> for a row of preset colours, such as brand or label colours.
+    A colour field: a swatch that opens a colour picker panel, next to a hex text box people can type
+    or paste into. The panel looks the same in every browser: drag across the saturation and brightness
+    area, slide the hue, or pick a colour from the screen with the eyedropper. Add <code>:swatches</code> for a row of preset colours, such as brand or label colours.
 </p>
 
 <div class="aui-showcase-demo">
@@ -73,7 +74,9 @@
 <div class="aui-showcase-block">
     <h2 class="aui-showcase-heading">How it works</h2>
     <ul class="aui-showcase-list">
-        <li>The swatch and the text box stay in sync: picking a colour fills the text box, and typing a hex updates the swatch.</li>
+        <li>The swatch, the panel and the text box stay in sync: picking a colour fills the text box, and typing a hex updates the swatch and the open panel.</li>
+        <li>From the keyboard: Enter or Space on the swatch opens the panel; the arrow keys move the area's thumb (Shift for bigger steps), Tab reaches the hue slider, and Escape closes the panel and returns to the swatch.</li>
+        <li>The eyedropper button only shows in browsers with the EyeDropper API (Chrome and Edge on desktop).</li>
         <li>It submits a lower-case <code>#rrggbb</code> string. A typed "#0a4" or "0a4" is expanded to "#00aa44" when the box is left.</li>
         <li>Anything that is not a hex colour is flagged by the browser on submit, through the input's <code>pattern</code>.</li>
         <li>With Livewire, <code>wire:model</code> binds the hex string through Alpine's <code>x-modelable</code>.</li>

@@ -1137,8 +1137,9 @@ with `numeric`. Its symbol and separators default to the `currency` config
 `<x-avian::otp>` is a one-time code field with a box per character that
 fills itself from a paste or the phone's SMS autofill, submits the whole code
 as `name`, and dispatches `aui-otp-complete` once it is full.
-`<x-avian::color>` pairs the browser's colour picker with a hex box and
-optional `:swatches`. `<x-avian::rating>` is a row of star radios, or a
+`<x-avian::color>` pairs a colour picker panel (saturation and brightness
+area, hue slider, eyedropper where supported) with a hex box and optional
+`:swatches`. `<x-avian::rating>` is a row of star radios, or a
 read-only score with fractions:
 
 ```blade

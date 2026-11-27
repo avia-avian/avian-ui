@@ -5766,10 +5766,17 @@
         },
 
         /**
-         * Colour field (<x-avian::color>): the browser's colour picker, a hex
-         * text box and preset swatches, all writing the same `value`.
+         * Colour field (<x-avian::color>): a picker panel (saturation and
+         * brightness area, hue slider, eyedropper), a hex text box and preset
+         * swatches, all writing the same `value`. The panel works in HSV and
+         * keeps its own hue, so dragging through grey or black does not lose
+         * it.
          */
-        auiColor: function () {
+        auiColor: function (config) {
+            config = config || {};
+
+            var messages = config.messages || {};
+
             function normalize(color) {
                 color = String(color || '').trim().replace(/^#/, '').toLowerCase();
 
@@ -5780,14 +5787,256 @@
                 return /^[0-9a-f]{6}$/.test(color) ? '#' + color : null;
             }
 
+            function clamp(number) {
+                return Math.max(0, Math.min(1, number));
+            }
+
+            function toHsv(hex) {
+                var r = parseInt(hex.substr(1, 2), 16) / 255;
+                var g = parseInt(hex.substr(3, 2), 16) / 255;
+                var b = parseInt(hex.substr(5, 2), 16) / 255;
+                var max = Math.max(r, g, b);
+                var delta = max - Math.min(r, g, b);
+                var h = 0;
+
+                if (delta) {
+                    if (max === r) {
+                        h = ((g - b) / delta) % 6;
+                    } else if (max === g) {
+                        h = (b - r) / delta + 2;
+                    } else {
+                        h = (r - g) / delta + 4;
+                    }
+                }
+
+                return { h: Math.round((h * 60 + 360) % 360), s: max ? delta / max : 0, v: max };
+            }
+
+            function toHex(h, s, v) {
+                function channel(n) {
+                    var k = (n + h / 60) % 6;
+                    var value = Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255);
+
+                    return (value < 16 ? '0' : '') + value.toString(16);
+                }
+
+                return '#' + channel(5) + channel(3) + channel(1);
+            }
+
             /* Kept outside the reactive data: the getter below writes it. */
             var lastValid = null;
 
+            /* The hex the panel itself last wrote, so the watcher does not
+               re-derive (and round away) the hue the panel is holding. */
+            var picked = null;
+
             return {
                 value: '',
+                open: false,
+                hue: 0,
+                sat: 0,
+                bright: 0,
+                top: 0,
+                left: 0,
+                canEyedrop: typeof window.EyeDropper === 'function',
 
                 init: function () {
+                    var self = this;
+
                     this.value = this.$el.dataset.auiValue || '';
+                    this.readValue();
+
+                    this.$watch('value', function (value) {
+                        if (normalize(value) !== picked) {
+                            self.readValue();
+                        }
+                    });
+
+                    followAnchor(this);
+                },
+
+                destroy: function () {
+                    unfollowAnchor(this);
+                },
+
+                readValue: function () {
+                    var color = normalize(this.value);
+
+                    if (! color) {
+                        return;
+                    }
+
+                    var hsv = toHsv(color);
+
+                    /* Greys and black have no hue of their own: keep ours. */
+                    if (hsv.s > 0 && hsv.v > 0) {
+                        this.hue = hsv.h;
+                    }
+
+                    this.sat = hsv.s;
+                    this.bright = hsv.v;
+                },
+
+                write: function () {
+                    picked = toHex(this.hue, this.sat, this.bright);
+                    this.value = picked;
+                },
+
+                get areaText() {
+                    return String(messages.area || '')
+                        .replace(':saturation', Math.round(this.sat * 100))
+                        .replace(':brightness', Math.round(this.bright * 100));
+                },
+
+                toggle: function () {
+                    if (this.open) {
+                        this.hide(true);
+                    } else {
+                        this.show();
+                    }
+                },
+
+                show: function () {
+                    var self = this;
+
+                    if (this.$el.classList.contains('is-disabled')) {
+                        return;
+                    }
+
+                    this.readValue();
+                    this.open = true;
+
+                    /* x-show reveals the panel after the next tick. */
+                    this.$nextTick(function () {
+                        self.reposition();
+                        setTimeout(function () {
+                            self.$refs.thumb.focus();
+                        });
+                    });
+                },
+
+                hide: function (restoreFocus) {
+                    if (! this.open) {
+                        return;
+                    }
+
+                    this.open = false;
+
+                    if (restoreFocus) {
+                        this.$refs.trigger.focus();
+                    }
+                },
+
+                /* Tabbing out of the field closes the panel. */
+                leave: function (event) {
+                    if (this.open && event.relatedTarget && ! this.$el.contains(event.relatedTarget)) {
+                        this.hide();
+                    }
+                },
+
+                /* Below the field, left-aligned with it; above when it only fits there. */
+                reposition: function () {
+                    var panel = this.$refs.panel;
+
+                    if (panel.style.display === 'none') {
+                        panel.style.removeProperty('display');
+                    }
+
+                    var rect = this.$refs.control.getBoundingClientRect();
+                    var width = panel.offsetWidth;
+                    var height = panel.offsetHeight;
+                    var below = rect.bottom + 6;
+                    var above = rect.top - 6 - height;
+
+                    this.top = below + height > window.innerHeight - FLOATING_MARGIN && above >= FLOATING_MARGIN ? above : below;
+                    this.left = Math.max(FLOATING_MARGIN, Math.min(rect.left, window.innerWidth - width - FLOATING_MARGIN));
+                },
+
+                areaDown: function (event) {
+                    var self = this;
+                    var area = this.$refs.area;
+
+                    if (event.button !== 0) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    this.$refs.thumb.focus();
+                    this.areaAt(event);
+
+                    if (area.setPointerCapture) {
+                        area.setPointerCapture(event.pointerId);
+                    }
+
+                    function move(moveEvent) {
+                        self.areaAt(moveEvent);
+                    }
+
+                    function end() {
+                        area.removeEventListener('pointermove', move);
+                        area.removeEventListener('pointerup', end);
+                        area.removeEventListener('pointercancel', end);
+                    }
+
+                    area.addEventListener('pointermove', move);
+                    area.addEventListener('pointerup', end);
+                    area.addEventListener('pointercancel', end);
+                },
+
+                areaAt: function (event) {
+                    var rect = this.$refs.area.getBoundingClientRect();
+
+                    this.sat = clamp((event.clientX - rect.left) / rect.width);
+                    this.bright = 1 - clamp((event.clientY - rect.top) / rect.height);
+                    this.write();
+                },
+
+                /* Arrows move the thumb 1% (10% with Shift); Home/End jump to the edges. */
+                areaKey: function (event) {
+                    var step = event.shiftKey ? 0.1 : 0.01;
+
+                    switch (event.key) {
+                        case 'ArrowLeft': this.sat = clamp(this.sat - step); break;
+                        case 'ArrowRight': this.sat = clamp(this.sat + step); break;
+                        case 'ArrowUp': this.bright = clamp(this.bright + step); break;
+                        case 'ArrowDown': this.bright = clamp(this.bright - step); break;
+                        case 'Home': this.sat = 0; break;
+                        case 'End': this.sat = 1; break;
+                        case 'PageUp': this.bright = 1; break;
+                        case 'PageDown': this.bright = 0; break;
+                        default: return;
+                    }
+
+                    event.preventDefault();
+                    this.write();
+                },
+
+                pickHue: function (hue) {
+                    this.hue = Math.max(0, Math.min(359, Number(hue) || 0));
+
+                    /* A grey or black has no hue to show: bring some colour in. */
+                    if (! this.sat || ! this.bright) {
+                        this.sat = this.sat || 1;
+                        this.bright = this.bright || 1;
+                    }
+
+                    this.write();
+                },
+
+                eyedrop: function () {
+                    var self = this;
+
+                    if (! this.canEyedrop) {
+                        return;
+                    }
+
+                    new window.EyeDropper().open().then(function (result) {
+                        var color = normalize(result && result.sRGBHex);
+
+                        if (color) {
+                            self.value = color;
+                        }
+                    }).catch(function () {});
                 },
 
                 /* The picker only takes a full #rrggbb, so it keeps the last

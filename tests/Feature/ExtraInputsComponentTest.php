@@ -83,8 +83,15 @@ it('binds a wired code field on its wrapper', function () {
 it('renders a colour field with a picker, a hex box and presets', function () {
     $html = Blade::render('<x-avian::color name="brand" label="Brand" value="#0A4" :swatches="[\'#ef4444\', \'nope\', \'3b82f6\']" />');
 
-    expect($html)->toContain('x-data="auiColor()"')
-        ->toContain('type="color"')
+    expect($html)->toContain('x-data="auiColor(')
+        ->not->toContain('type="color"')
+        ->toContain('aria-haspopup="dialog"')
+        ->toContain('aria-controls="aui-brand-picker"')
+        ->toContain('id="aui-brand-picker"')
+        ->toContain('class="aui-color-area"')
+        ->toContain('role="slider"')
+        ->toContain('class="aui-color-hue"')
+        ->toContain('style="--aui-color-value: #00aa44"')
         ->toContain('value="#00aa44"')
         ->toContain('name="brand"')
         ->toContain('id="aui-brand"')
@@ -98,7 +105,13 @@ it('keeps an invalid colour in the text box for the browser to flag', function (
 
     expect(Blade::render('<x-avian::color name="brand" />'))
         ->toContain('value="red"')
-        ->toContain('value="#000000"');
+        ->toContain('--aui-color-value: #000000');
+});
+
+it('disables the colour picker trigger with the field', function () {
+    expect(Blade::render('<x-avian::color name="brand" value="#008d4c" disabled />'))
+        ->toMatch('/class="aui-color-swatch"[^>]*disabled/s')
+        ->toContain('is-disabled');
 });
 
 it('renders a rating as radios with the current stars lit', function () {
@@ -143,5 +156,6 @@ it('registers the tags, code, colour and rating behaviours and ships their style
         ->and($css)->toContain('.aui-tags {')
         ->toContain('.aui-otp-box {')
         ->toContain('.aui-color-swatch {')
+        ->toContain('.aui-color-panel {')
         ->toContain('.aui-rating-star {');
 });

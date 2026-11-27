@@ -5838,26 +5838,18 @@ a.aui-tree-label:hover {
     position: relative;
     flex-shrink: 0;
     width: var(--aui-control-height);
+    padding: 0;
     background: var(--aui-color-value, #000);
     border: 1px solid var(--aui-border);
     border-radius: var(--aui-radius-md);
     box-shadow: inset 0 0 0 2px var(--aui-surface);
     cursor: pointer;
-    overflow: hidden;
+    transition: box-shadow var(--aui-transition-fast), border-color var(--aui-transition-fast);
 }
 
-.aui-color-picker {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.aui-color-swatch:focus-within {
+.aui-color-swatch:focus-visible,
+.aui-color-swatch[aria-expanded="true"] {
+    outline: none;
     border-color: var(--aui-primary);
     box-shadow: inset 0 0 0 2px var(--aui-surface), 0 0 0 3px var(--aui-ring);
 }
@@ -5881,6 +5873,138 @@ a.aui-tree-label:hover {
 .aui-color.is-disabled .aui-color-swatch {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/* The picker panel: a saturation/brightness area over the current hue, a hue
+   slider, and the picked colour with an eyedropper. Fixed so a scrolling
+   card or table cannot clip it. */
+.aui-color-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 240px;
+    padding: 12px;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-lg);
+    box-shadow: var(--aui-shadow-overlay);
+}
+
+.aui-color-area {
+    position: relative;
+    height: 150px;
+    background:
+        linear-gradient(to top, #000000, rgba(0, 0, 0, 0)),
+        linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0)),
+        var(--aui-color-hue, #ff0000);
+    border-radius: var(--aui-radius-md);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+}
+
+.aui-color-area-thumb {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    background: var(--aui-color-value);
+    border: 2px solid #ffffff;
+    border-radius: var(--aui-radius-full);
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35), 0 2px 4px rgba(15, 23, 42, 0.3);
+    pointer-events: none;
+}
+
+.aui-color-area-thumb:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35), 0 0 0 4px var(--aui-ring);
+}
+
+.aui-color-hue {
+    width: 100%;
+    height: 12px;
+    margin: 0;
+    background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+    border-radius: var(--aui-radius-full);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.aui-color-hue::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--aui-color-hue, #ff0000);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35), 0 2px 4px rgba(15, 23, 42, 0.3);
+    -webkit-appearance: none;
+}
+
+.aui-color-hue::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--aui-color-hue, #ff0000);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35), 0 2px 4px rgba(15, 23, 42, 0.3);
+}
+
+.aui-color-hue:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-color-panel-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.aui-color-preview {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: var(--aui-color-value);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-sm);
+    box-shadow: inset 0 0 0 2px var(--aui-surface);
+}
+
+.aui-color-panel-hex {
+    flex: 1;
+    min-width: 0;
+    color: var(--aui-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+
+.aui-color-eyedropper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-sm);
+    color: var(--aui-text-muted);
+    cursor: pointer;
+}
+
+.aui-color-eyedropper:hover {
+    background: var(--aui-slate-100);
+    color: var(--aui-text);
+}
+
+.aui-color-eyedropper:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
 }
 
 .aui-color-swatches {

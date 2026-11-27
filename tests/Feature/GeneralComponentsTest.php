@@ -519,7 +519,7 @@ it('names a modal by its title and keeps tab inside it', function () {
 });
 
 it('names a modal with a custom header by its label', function () {
-    $html = Blade::render('<x-avian::modal name="x" label="Pick a plan"><x-slot:header><h2>Plans</h2></x-slot:header>Body</x-avian::modal>');
+    $html = Blade::render('<x-avian::modal name="x" label="Pick a plan"><x-slot:header><h2>Plans</h2></x-slot:header> Body</x-avian::modal>');
 
     expect($html)->toContain('aria-label="Pick a plan"')
         ->not->toContain('aria-labelledby');
@@ -807,7 +807,7 @@ it('names a drawer by its title, describes it by its subtitle and keeps tab insi
         ->toContain('id="aui-drawer-filters-subtitle"')
         ->toContain('x-ref="panel"');
 
-    expect(Blade::render('<x-avian::drawer name="x" label="Filters"><x-slot:header>Custom</x-slot:header>Body</x-avian::drawer>'))
+    expect(Blade::render('<x-avian::drawer name="x" label="Filters"><x-slot:header>Custom</x-slot:header> Body</x-avian::drawer>'))
         ->toContain('aria-label="Filters"')
         ->not->toContain('aria-labelledby')
         ->not->toContain('aria-describedby');

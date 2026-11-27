@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- `sortable` drags feel smoother: a lifted, slightly tilted copy of the item follows the pointer while a dashed slot marks where it will land, the other items slide out of the way instead of jumping (on keyboard moves too), and the copy glides into place on drop. Motion is off under `prefers-reduced-motion`.
+
 ## [v1.3.0](https://github.com/avia-avian/avian-ui/compare/v1.2.0...v1.3.0) - 2026-11-27
 
 ### Added

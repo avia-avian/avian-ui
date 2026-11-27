@@ -1015,6 +1015,114 @@
         });
     }
 
+    function sortReducedMotion() {
+        return !! (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    /* Runs `mutate` (which moves items around), then slides every item of
+       `lists` from where it was drawn to its new spot (FLIP), so the others
+       make way instead of jumping. Items still sliding carry data-aui-flip. */
+    function sortFlip(lists, mutate) {
+        if (sortReducedMotion()) {
+            mutate();
+
+            return;
+        }
+
+        var items = [];
+
+        lists.forEach(function (list, index) {
+            if (list && lists.indexOf(list) === index) {
+                items = items.concat(sortItems(list));
+            }
+        });
+
+        var before = items.map(function (element) {
+            return element.getBoundingClientRect();
+        });
+
+        mutate();
+
+        items.forEach(function (element) {
+            element.style.transition = 'none';
+            element.style.transform = '';
+        });
+
+        var after = items.map(function (element) {
+            return element.getBoundingClientRect();
+        });
+
+        items.forEach(function (element, index) {
+            var dx = before[index].left - after[index].left;
+            var dy = before[index].top - after[index].top;
+
+            if (! element.isConnected || (! dx && ! dy)) {
+                if (! element.dataset.auiFlip) {
+                    element.style.transition = '';
+                }
+
+                return;
+            }
+
+            element.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+        });
+
+        /* Commit the inverted positions before letting them slide home. */
+        void document.body.offsetHeight;
+
+        items.forEach(function (element) {
+            if (! element.style.transform) {
+                return;
+            }
+
+            element.dataset.auiFlip = '1';
+            element.style.transition = 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+            element.style.transform = '';
+
+            clearTimeout(element._auiFlipTimer);
+            element._auiFlipTimer = setTimeout(function () {
+                element.style.transition = '';
+                delete element.dataset.auiFlip;
+            }, 220);
+        });
+    }
+
+    /* The floating copy of a dragged item that follows the pointer. */
+    function sortGhost(item) {
+        var rect = item.getBoundingClientRect();
+        var ghost = item.cloneNode(true);
+        var themed = item.closest('[data-theme]');
+
+        ghost.classList.remove('is-dragging', 'is-grabbed');
+        ghost.classList.add('aui-sortable-ghost');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.setAttribute('x-ignore', '');
+        ghost.removeAttribute('id');
+        ghost.removeAttribute('tabindex');
+        ghost.removeAttribute('data-aui-flip');
+
+        Array.prototype.forEach.call(ghost.querySelectorAll('[id], [name], [tabindex]'), function (element) {
+            element.removeAttribute('id');
+            element.removeAttribute('name');
+            element.setAttribute('tabindex', '-1');
+        });
+
+        if (themed) {
+            ghost.setAttribute('data-theme', themed.getAttribute('data-theme'));
+        }
+
+        ghost.style.transition = '';
+        ghost.style.transform = '';
+        ghost.style.left = rect.left + 'px';
+        ghost.style.top = rect.top + 'px';
+        ghost.style.width = rect.width + 'px';
+        ghost.style.height = rect.height + 'px';
+
+        document.body.appendChild(ghost);
+
+        return { element: ghost, left: rect.left, top: rect.top };
+    }
+
     function itemLabel(item) {
         var content = item.querySelector('.aui-sortable-content');
 
@@ -5880,6 +5988,7 @@
                     var startX = event.clientX;
                     var startY = event.clientY;
                     var dragging = false;
+                    var ghost = null;
 
                     function move(moveEvent) {
                         if (! dragging) {
@@ -5888,11 +5997,20 @@
                             }
 
                             dragging = true;
+                            ghost = sortGhost(item);
                             item.classList.add('is-dragging');
                             document.body.classList.add('aui-sorting');
+
+                            /* Lift on the next frame so the tilt and shadow animate in. */
+                            requestAnimationFrame(function () {
+                                if (ghost) {
+                                    ghost.element.classList.add('is-lifted');
+                                }
+                            });
                         }
 
                         moveEvent.preventDefault();
+                        ghost.element.style.translate = (moveEvent.clientX - startX) + 'px ' + (moveEvent.clientY - startY) + 'px';
                         self.dragOver(item, moveEvent.clientX, moveEvent.clientY);
 
                         /* Scroll the page when dragging near its top or bottom edge. */
@@ -5912,8 +6030,27 @@
                             return;
                         }
 
-                        item.classList.remove('is-dragging');
                         document.body.classList.remove('aui-sorting');
+
+                        /* Glide the ghost into the item's slot, then reveal the item. */
+                        var dropped = ghost;
+                        var settle = function () {
+                            dropped.element.remove();
+                            item.classList.remove('is-dragging');
+                        };
+
+                        ghost = null;
+
+                        if (sortReducedMotion()) {
+                            settle();
+                        } else {
+                            var slot = item.getBoundingClientRect();
+
+                            dropped.element.classList.remove('is-lifted');
+                            dropped.element.classList.add('is-dropping');
+                            dropped.element.style.translate = (slot.left - dropped.left) + 'px ' + (slot.top - dropped.top) + 'px';
+                            setTimeout(settle, 200);
+                        }
 
                         /* Swallow the click the browser fires after the drop. */
                         var swallow = function (clickEvent) {
@@ -5950,7 +6087,8 @@
 
                     var over = under.closest('.aui-sortable-item');
 
-                    if (over === item) {
+                    /* An item still sliding out of the way would bounce the drag back. */
+                    if (over === item || (over && over.dataset.auiFlip)) {
                         return;
                     }
 
@@ -5990,7 +6128,9 @@
                 place: function (item, list, before) {
                     var from = item.parentElement;
 
-                    list.insertBefore(item, before);
+                    sortFlip([from, list], function () {
+                        list.insertBefore(item, before);
+                    });
                     list.classList.remove('is-empty');
                     from.classList.toggle('is-empty', sortItems(from).length === 0);
                 },
@@ -6038,7 +6178,11 @@
                         var sibling = items[index + (key === back ? -1 : 1)];
 
                         if (sibling) {
-                            this.$el.insertBefore(item, key === back ? sibling : sibling.nextElementSibling);
+                            var list = this.$el;
+
+                            sortFlip([list], function () {
+                                list.insertBefore(item, key === back ? sibling : sibling.nextElementSibling);
+                            });
                         }
                     } else if (across[key] && config.group) {
                         event.preventDefault();
@@ -6069,7 +6213,9 @@
                         event.preventDefault();
                         sortGrab = null;
                         item.classList.remove('is-grabbed');
-                        grab.from.insertBefore(item, grab.next && grab.next.parentElement === grab.from ? grab.next : null);
+                        sortFlip([item.parentElement, grab.from], function () {
+                            grab.from.insertBefore(item, grab.next && grab.next.parentElement === grab.from ? grab.next : null);
+                        });
                         grab.from.dispatchEvent(new CustomEvent('aui-sortable-sync'));
                         item.parentElement.dispatchEvent(new CustomEvent('aui-sortable-sync'));
                         this.announce(say(messages.cancelled, item, grab.from));

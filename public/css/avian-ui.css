@@ -6649,11 +6649,49 @@ button.aui-calendar-date:focus-visible {
     box-shadow: 0 0 0 3px var(--aui-ring);
 }
 
+/* The slot the dragged item will land in; its lifted copy follows the pointer. */
 .aui-sortable-item.is-dragging {
+    background: var(--aui-primary-50);
+    border-style: dashed;
     border-color: var(--aui-primary);
-    box-shadow: var(--aui-shadow-lg);
-    opacity: 0.85;
+    box-shadow: none;
     cursor: grabbing;
+}
+
+.aui-sortable-item.is-dragging > * {
+    opacity: 0;
+}
+
+.aui-sortable-ghost {
+    position: fixed;
+    z-index: 2147483000;
+    box-sizing: border-box;
+    margin: 0;
+    pointer-events: none;
+    cursor: grabbing;
+    will-change: translate, transform;
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.aui-sortable-ghost.is-lifted {
+    border-color: var(--aui-primary);
+    box-shadow: 0 18px 32px -8px rgba(0, 0, 0, 0.22), 0 4px 10px -4px rgba(0, 0, 0, 0.12);
+    transform: rotate(1.5deg) scale(1.03);
+}
+
+.aui-sortable-ghost.is-dropping {
+    transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aui-sortable-ghost,
+    .aui-sortable-ghost.is-dropping {
+        transition: none;
+    }
+
+    .aui-sortable-ghost.is-lifted {
+        transform: none;
+    }
 }
 
 .aui-sortable-item.is-grabbed {

@@ -5832,6 +5832,11 @@
 
             return {
                 value: '',
+
+                /* The colour shown while the area or hue slider is being
+                   dragged. `value` (and so wire:model) only takes it on
+                   release, so a drag is one update, not one per pointer move. */
+                preview: null,
                 open: false,
                 hue: 0,
                 sat: 0,
@@ -5846,13 +5851,14 @@
                     this.value = this.$el.dataset.auiValue || '';
                     this.readValue();
 
+                    /* A colour from elsewhere (typed, a preset, Livewire) wins
+                       over one the panel has drawn but not committed yet. */
                     this.$watch('value', function (value) {
                         if (normalize(value) !== picked) {
+                            self.preview = null;
                             self.readValue();
                         }
                     });
-
-                    followAnchor(this);
                 },
 
                 destroy: function () {
@@ -5877,9 +5883,29 @@
                     this.bright = hsv.v;
                 },
 
-                write: function () {
+                /* Shows the panel's colour without committing it. */
+                draw: function () {
                     picked = toHex(this.hue, this.sat, this.bright);
-                    this.value = picked;
+                    this.preview = picked;
+                },
+
+                /* Hands the drawn colour to `value`, once. */
+                commit: function () {
+                    if (this.preview === null) {
+                        return;
+                    }
+
+                    picked = this.preview;
+                    this.preview = null;
+
+                    if (this.value !== picked) {
+                        this.value = picked;
+                    }
+                },
+
+                write: function () {
+                    this.draw();
+                    this.commit();
                 },
 
                 get areaText() {
@@ -5906,6 +5932,10 @@
                     this.readValue();
                     this.open = true;
 
+                    /* Only an open panel needs to follow scrolling and resizing. */
+                    unfollowAnchor(this);
+                    followAnchor(this);
+
                     /* x-show reveals the panel after the next tick. */
                     this.$nextTick(function () {
                         self.reposition();
@@ -5921,6 +5951,8 @@
                     }
 
                     this.open = false;
+                    this.commit();
+                    unfollowAnchor(this);
 
                     if (restoreFocus) {
                         this.$refs.trigger.focus();
@@ -5976,6 +6008,7 @@
                         area.removeEventListener('pointermove', move);
                         area.removeEventListener('pointerup', end);
                         area.removeEventListener('pointercancel', end);
+                        self.commit();
                     }
 
                     area.addEventListener('pointermove', move);
@@ -5988,7 +6021,7 @@
 
                     this.sat = clamp((event.clientX - rect.left) / rect.width);
                     this.bright = 1 - clamp((event.clientY - rect.top) / rect.height);
-                    this.write();
+                    this.draw();
                 },
 
                 /* Arrows move the thumb 1% (10% with Shift); Home/End jump to the edges. */
@@ -6011,6 +6044,8 @@
                     this.write();
                 },
 
+                /* The slider's `input` events draw; its `change` (on release,
+                   or each keyboard step) commits. */
                 pickHue: function (hue) {
                     this.hue = Math.max(0, Math.min(359, Number(hue) || 0));
 
@@ -6020,7 +6055,7 @@
                         this.bright = this.bright || 1;
                     }
 
-                    this.write();
+                    this.draw();
                 },
 
                 eyedrop: function () {
@@ -6042,7 +6077,7 @@
                 /* The picker only takes a full #rrggbb, so it keeps the last
                    valid colour while a hex is half typed. */
                 get picker() {
-                    var color = normalize(this.value);
+                    var color = normalize(this.preview || this.value);
 
                     if (color) {
                         lastValid = color;

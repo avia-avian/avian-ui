@@ -113,7 +113,7 @@
                     'spellcheck' => 'false',
                     'aria-invalid' => filled($inputError) ? 'true' : null,
                 ]) }}
-                x-bind:value="value"
+                x-bind:value="preview || value"
                 x-on:input="value = $event.target.value"
                 x-on:change="settle()"
             >
@@ -154,6 +154,7 @@
                 aria-label="{{ __('avian-ui::messages.color_hue') }}"
                 x-bind:value="hue"
                 x-on:input="pickHue($event.target.value)"
+                x-on:change="commit()"
             >
 
             <div class="aui-color-panel-footer">

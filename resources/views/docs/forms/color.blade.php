@@ -36,7 +36,7 @@
         ],
         [
             'title' => 'Livewire',
-            'text' => 'wire:model binds the hex string.',
+            'text' => 'wire:model binds the hex string. Dragging in the picker panel updates the swatch and hex box live, but sends the colour to Livewire once, when you let go, so wire:model.live does not fire a request per pointer move.',
             'code' => <<<'BLADE'
                 public string $color = '#008d4c';
 

@@ -32,6 +32,7 @@
 @aware([
     'headers' => [],
     'columns' => null,
+    'selectable' => false,
 ])
 
 @props([
@@ -48,7 +49,7 @@
 
     // A colspan past the last column is harmless, so 100 covers a table
     // whose column count cannot be worked out.
-    $span = $colspan ?? $columns ?? (count($headers) ?: 100);
+    $span = $colspan ?? $columns ?? (count($headers) ? count($headers) + ($selectable ? 1 : 0) : 100);
 
     // A stable id ties the button to the detail row with aria-controls. A
     // random one would change on every Livewire render, while the detail row

@@ -63,4 +63,28 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Currency
+    |--------------------------------------------------------------------------
+    |
+    | Defaults for <x-avian::currency>: the symbol shown in front of the
+    | amount, the thousands and decimal separators it is typed with, and how
+    | many decimals it keeps. Each one can still be set per field. The field
+    | always submits a plain number ("1250000.5"), whatever the separators.
+    |
+    */
+
+    'currency' => [
+
+        'symbol' => 'Rp',
+
+        'thousands' => '.',
+
+        'decimal' => ',',
+
+        'precision' => 0,
+
+    ],
+
 ];

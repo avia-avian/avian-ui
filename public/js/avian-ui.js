@@ -1005,6 +1005,26 @@
         return cookie ? { 'X-XSRF-TOKEN': decodeURIComponent(cookie.slice(11)) } : {};
     }
 
+    /* Sortable lists (<x-avian::sortable>): the item picked up from the
+       keyboard, shared because it can travel between lists. */
+    var sortGrab = null;
+
+    function sortItems(list) {
+        return Array.prototype.filter.call(list.children, function (child) {
+            return child.classList.contains('aui-sortable-item');
+        });
+    }
+
+    function itemLabel(item) {
+        var content = item.querySelector('.aui-sortable-content');
+
+        return item.getAttribute('aria-label') || (content ? content.textContent : item.textContent).replace(/\s+/g, ' ').trim().slice(0, 80);
+    }
+
+    function listName(list) {
+        return list.getAttribute('data-aui-sort-name') || list.id || null;
+    }
+
     var commandIds = 0;
 
     var components = {
@@ -2378,15 +2398,45 @@
          * it. Colspans and rowspans are laid out on a grid first, so a grouped
          * heading freezes with the columns under it.
          *
+         * Also the data-table tools: `selected` holds the values of the
+         * checked rows (table.select), and `hidden` the columns switched off
+         * in the column menu, remembered in localStorage under `storage`.
+         *
          * Runs again whenever the table resizes or its rows change, which also
-         * puts the offsets back after a Livewire update strips them.
+         * puts the offsets and hidden columns back after a Livewire update
+         * strips them.
          */
         auiTable: function (config) {
             config = config || {};
 
+            function storedColumns() {
+                if (! config.storage) {
+                    return null;
+                }
+
+                try {
+                    var stored = JSON.parse(window.localStorage.getItem(config.storage) || 'null');
+
+                    return Array.isArray(stored) ? stored.filter(function (index) { return typeof index === 'number'; }) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
             return {
                 start: Math.max(0, parseInt(config.start, 10) || 0),
                 end: Math.max(0, parseInt(config.end, 10) || 0),
+                selected: [],
+                hidden: storedColumns() || (Array.isArray(config.hidden) ? config.hidden.slice() : []),
+                columnsOpen: false,
+                rows: 0,
+
+                /* Declared so they stay on this table: Alpine writes an
+                   undeclared property onto the outermost component. */
+                table: null,
+                schedule: null,
+                watcher: null,
+                resizer: null,
 
                 init: function () {
                     var self = this;
@@ -2487,6 +2537,72 @@
                     return { cells: cells, count: count || reach };
                 },
 
+                /* Values of the row checkboxes now in the table. `rows` is
+                   read so the select-all box updates when rows change. */
+                rowValues: function () {
+                    void this.rows;
+
+                    if (! this.table) {
+                        return [];
+                    }
+
+                    return Array.prototype.filter.call(this.table.querySelectorAll('.aui-table-select-input'), function (input) {
+                        return ! input.disabled;
+                    }).map(function (input) {
+                        return input.value;
+                    });
+                },
+
+                allChecked: function () {
+                    var values = this.rowValues();
+                    var selected = this.selected.map(String);
+
+                    return values.length > 0 && values.every(function (value) {
+                        return selected.indexOf(value) !== -1;
+                    });
+                },
+
+                someChecked: function () {
+                    var selected = this.selected.map(String);
+
+                    return ! this.allChecked() && this.rowValues().some(function (value) {
+                        return selected.indexOf(value) !== -1;
+                    });
+                },
+
+                /* Select-all works on the rows shown: ids chosen on other
+                   pages stay chosen. */
+                toggleAll: function (on) {
+                    var values = this.rowValues();
+                    var kept = this.selected.filter(function (value) {
+                        return values.indexOf(String(value)) === -1;
+                    });
+
+                    this.selected = on ? kept.concat(values) : kept;
+                },
+
+                selectedText: function () {
+                    return String(config.selectedLabel || ':count selected').replace(':count', this.selected.length);
+                },
+
+                isHidden: function (index) {
+                    return this.hidden.indexOf(index) !== -1;
+                },
+
+                toggleColumn: function (index) {
+                    this.hidden = this.isHidden(index)
+                        ? this.hidden.filter(function (item) { return item !== index; })
+                        : this.hidden.concat([index]);
+
+                    if (config.storage) {
+                        try {
+                            window.localStorage.setItem(config.storage, JSON.stringify(this.hidden));
+                        } catch (e) {}
+                    }
+
+                    this.freeze();
+                },
+
                 freeze: function () {
                     if (! this.table) {
                         return;
@@ -2495,6 +2611,23 @@
                     var grid = this.layout();
                     var count = grid.count;
                     var widths = [];
+                    var hidden = this.hidden;
+
+                    /* A cell goes when every column it covers is switched
+                       off; a wide one (an empty state) stays. */
+                    grid.cells.forEach(function (item) {
+                        var off = hidden.length > 0;
+
+                        for (var column = item.first; off && column <= item.last; column++) {
+                            off = hidden.indexOf(column) !== -1;
+                        }
+
+                        setClass(item.cell, 'aui-table-col-hidden', off);
+                    });
+
+                    if (this.rows !== grid.cells.length) {
+                        this.rows = grid.cells.length;
+                    }
 
                     grid.cells.forEach(function (item) {
                         if (item.first === item.last && widths[item.first] === undefined) {
@@ -2525,7 +2658,7 @@
 
                     var start = Math.min(this.start, count);
                     var end = Math.min(this.end, count - start);
-                    var room = this.$el.clientWidth * 0.6;
+                    var room = this.$root.clientWidth * 0.6;
 
                     /* On a screen too narrow to show anything next to them,
                        frozen columns let go: the end ones first. */
@@ -3119,7 +3252,13 @@
                     }
 
                     this.search = '';
-                    this.write(value);
+
+                    /* Like a native select, picking the current option again
+                       changes nothing: no input / change event, so no form
+                       submit or Livewire request. */
+                    if (this.$refs.input.value !== String(value)) {
+                        this.write(value);
+                    }
 
                     this.close();
                     this.$refs.trigger.focus();
@@ -3640,13 +3779,68 @@
             };
         },
 
-        /** File input with a filename readout. */
+        /**
+         * File input (<x-avian::file>): a filename readout, or with
+         * `dropzone` a drop area listing the chosen files.
+         *
+         * The input's own FileList stays the source of truth, so the files
+         * submit with the form and reach Livewire's wire:model: dropping,
+         * adding and removing files all rebuild it through a DataTransfer
+         * and fire `change`. Files over `maxSize` (KB) or outside `accept`
+         * are left out with a message.
+         */
         auiFile: function (config) {
             config = config || {};
 
+            var accept = String(config.accept || '').split(',').map(function (rule) {
+                return rule.trim();
+            }).filter(Boolean);
+            var maxSize = Number(config.maxSize) > 0 ? Number(config.maxSize) : null;
+            var messages = config.messages || {};
+            var keys = 0;
+
+            /* The File objects behind `files`. They stay out of the reactive
+               data: a proxied File is refused by DataTransfer. */
+            var chosen = [];
+            var syncing = false;
+
+            function readableSize(bytes) {
+                if (bytes >= 1048576) {
+                    return (bytes / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB';
+                }
+
+                return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            }
+
+            function iconFor(file) {
+                var type = file.type || '';
+                var name = (file.name || '').toLowerCase();
+
+                if (type.indexOf('image/') === 0) return 'fa-file-image';
+                if (type === 'application/pdf' || /\.pdf$/.test(name)) return 'fa-file-pdf';
+                if (/\.(xlsx?|csv|ods)$/.test(name)) return 'fa-file-excel';
+                if (/\.(docx?|odt|rtf)$/.test(name)) return 'fa-file-word';
+                if (/\.(zip|rar|7z|gz|tar)$/.test(name)) return 'fa-file-zipper';
+                if (type.indexOf('video/') === 0) return 'fa-file-video';
+                if (type.indexOf('audio/') === 0) return 'fa-file-audio';
+
+                return 'fa-file';
+            }
+
             return {
                 placeholder: config.placeholder || 'No file chosen',
+                messages: messages,
                 names: [],
+                files: [],
+                rejected: [],
+                dragging: false,
+                uploading: false,
+                progress: 0,
+                depth: 0,
+
+                destroy: function () {
+                    this.revoke(this.files);
+                },
 
                 get label() {
                     if (this.names.length === 0) {
@@ -3664,17 +3858,164 @@
                     this.$refs.input.click();
                 },
 
-                update: function (event) {
-                    var files = event.target.files;
+                /* Turns a picked or dropped batch into the input's files. */
+                take: function (incoming, append) {
+                    var rejected = [];
 
-                    this.names = files ? Array.prototype.map.call(files, function (file) {
+                    incoming = Array.prototype.filter.call(incoming || [], function (file) {
+                        if (accept.length && ! acceptsFile(file, accept)) {
+                            rejected.push((messages.wrongType || ':name is not an accepted file type.').replace(':name', file.name));
+
+                            return false;
+                        }
+
+                        if (maxSize !== null && file.size > maxSize * 1024) {
+                            rejected.push((messages.tooLarge || ':name is too large.').replace(':name', file.name));
+
+                            return false;
+                        }
+
+                        return true;
+                    });
+
+                    if (! config.multiple) {
+                        incoming = incoming.slice(0, 1);
+                    }
+
+                    var next = append ? chosen.concat(incoming.filter(function (file) {
+                        return ! chosen.some(function (current) {
+                            return current.name === file.name && current.size === file.size && current.lastModified === file.lastModified;
+                        });
+                    })) : incoming;
+
+                    this.rejected = rejected;
+
+                    return next;
+                },
+
+                /* Writes `list` into the input and announces the change. */
+                commit: function (list) {
+                    var input = this.$refs.input;
+
+                    if (typeof DataTransfer === 'function') {
+                        try {
+                            var transfer = new DataTransfer();
+
+                            list.forEach(function (file) {
+                                transfer.items.add(file);
+                            });
+
+                            syncing = true;
+                            input.files = transfer.files;
+                            input.dispatchEvent(new Event('change', { bubbles: true }));
+                        } catch (e) {
+                            /* Old browsers cannot set files: the list still shows them. */
+                        } finally {
+                            syncing = false;
+                        }
+                    }
+
+                    this.show(list);
+                },
+
+                show: function (list) {
+                    this.revoke(this.files);
+                    chosen = list;
+                    this.names = list.map(function (file) {
                         return file.name;
-                    }) : [];
+                    });
+                    this.files = list.map(function (file) {
+                        var image = config.preview !== false && /^image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)$/.test(file.type || '');
+
+                        return {
+                            key: 'f' + (++keys),
+                            name: file.name,
+                            size: readableSize(file.size),
+                            icon: iconFor(file),
+                            preview: image && window.URL && URL.createObjectURL ? URL.createObjectURL(file) : null,
+                        };
+                    });
+                },
+
+                revoke: function (files) {
+                    (files || []).forEach(function (file) {
+                        if (file.preview && window.URL && URL.revokeObjectURL) {
+                            URL.revokeObjectURL(file.preview);
+                        }
+                    });
+                },
+
+                update: function (event) {
+                    /* Our own change event, fired after rebuilding the list. */
+                    if (syncing) {
+                        return;
+                    }
+
+                    var picked = event.target.files ? Array.prototype.slice.call(event.target.files) : [];
+
+                    if (! config.messages) {
+                        this.names = picked.map(function (file) {
+                            return file.name;
+                        });
+
+                        return;
+                    }
+
+                    var next = this.take(picked, config.append === true);
+
+                    /* Only rewrite the input when the list differs from the pick. */
+                    if (next.length !== picked.length || next.some(function (file, index) { return file !== picked[index]; })) {
+                        this.commit(next);
+                    } else {
+                        this.show(next);
+                    }
+                },
+
+                enter: function () {
+                    this.depth++;
+                    this.dragging = true;
+                },
+
+                leave: function () {
+                    this.depth = Math.max(0, this.depth - 1);
+
+                    if (this.depth === 0) {
+                        this.dragging = false;
+                    }
+                },
+
+                drop: function (event) {
+                    this.depth = 0;
+                    this.dragging = false;
+
+                    if (this.$refs.input.disabled) {
+                        return;
+                    }
+
+                    var dropped = event.dataTransfer ? event.dataTransfer.files : [];
+
+                    if (! dropped || ! dropped.length) {
+                        return;
+                    }
+
+                    this.commit(this.take(dropped, config.append === true));
+                },
+
+                remove: function (index) {
+                    var next = chosen.slice();
+
+                    next.splice(index, 1);
+                    this.rejected = [];
+                    this.commit(next);
                 },
 
                 reset: function () {
                     this.$refs.input.value = '';
+                    this.revoke(this.files);
                     this.names = [];
+                    this.files = [];
+                    chosen = [];
+                    this.rejected = [];
                 },
             };
         },
@@ -4806,6 +5147,1218 @@
                     }
 
                     this.hide();
+                },
+            };
+        },
+
+        /**
+         * Number field with − / + buttons (<x-avian::number>). The buttons
+         * step from `min` (or 0) like the native stepper, stop at the bounds
+         * and repeat while held; a typed value is clamped when it is left.
+         */
+        auiNumber: function (config) {
+            config = config || {};
+
+            var min = typeof config.min === 'number' ? config.min : null;
+            var max = typeof config.max === 'number' ? config.max : null;
+            var step = Number(config.step) > 0 ? Number(config.step) : 1;
+            var base = min === null ? 0 : min;
+            var decimals = Math.max(
+                (String(step).split('.')[1] || '').length,
+                (String(base).split('.')[1] || '').length
+            );
+
+            function clamp(number) {
+                if (min !== null && number < min) {
+                    number = min;
+                }
+
+                if (max !== null && number > max) {
+                    number = max;
+                }
+
+                return Number(number.toFixed(decimals));
+            }
+
+            return {
+                value: null,
+                locked: config.locked === true,
+                holdTimer: null,
+
+                init: function () {
+                    var self = this;
+
+                    try {
+                        this.value = this.parse(JSON.parse(this.$el.dataset.auiValue || 'null'));
+                    } catch (e) {}
+
+                    /* A server-side change arrives here through x-modelable;
+                       the field is left alone while it is typed in, so "1."
+                       is not cut back to "1". */
+                    this.$watch('value', function (value) {
+                        var input = self.$refs.input;
+
+                        if (self.parse(input.value) !== value) {
+                            input.value = value === null ? '' : value;
+                        }
+                    });
+                },
+
+                destroy: function () {
+                    this.release();
+                },
+
+                parse: function (value) {
+                    var number = parseFloat(value);
+
+                    return value === '' || value === null || isNaN(number) ? null : number;
+                },
+
+                get atMin() {
+                    return this.locked || (min !== null && this.value !== null && this.value <= min);
+                },
+
+                get atMax() {
+                    return this.locked || (max !== null && this.value !== null && this.value >= max);
+                },
+
+                /* Typing keeps whatever is there, so "1." can become "1.5". */
+                type: function (text) {
+                    this.value = this.parse(text);
+                },
+
+                commit: function () {
+                    if (this.value !== null) {
+                        this.value = clamp(this.value);
+                        this.$refs.input.value = this.value;
+                    }
+                },
+
+                /* One step up or down, snapped onto the step grid first. */
+                increment: function (direction) {
+                    if (this.locked) {
+                        return;
+                    }
+
+                    var current = this.value;
+
+                    if (current === null) {
+                        this.value = clamp(base);
+                    } else {
+                        var steps = (current - base) / step;
+                        var snapped = direction > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
+
+                        this.value = clamp(base + snapped * step);
+                    }
+
+                    this.$refs.input.value = this.value;
+                    this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
+                },
+
+                hold: function (direction) {
+                    var self = this;
+
+                    this.release();
+                    this.increment(direction);
+                    this.$refs.input.focus({ preventScroll: true });
+
+                    this.holdTimer = setTimeout(function repeat() {
+                        self.increment(direction);
+                        self.holdTimer = setTimeout(repeat, 60);
+                    }, 400);
+                },
+
+                release: function () {
+                    clearTimeout(this.holdTimer);
+                    this.holdTimer = null;
+                },
+            };
+        },
+
+        /**
+         * Money field (<x-avian::currency>). The visible input is formatted
+         * with the thousands and decimal separators as it is typed, keeping
+         * the caret on the same digit; `value` is the plain number, which
+         * the hidden input submits and x-modelable hands to Livewire.
+         */
+        auiCurrency: function (config) {
+            config = config || {};
+
+            var thousands = typeof config.thousands === 'string' ? config.thousands : ',';
+            var decimal = typeof config.decimal === 'string' && config.decimal !== '' ? config.decimal : '.';
+            var precision = Math.max(0, parseInt(config.precision, 10) || 0);
+            var negative = config.negative === true;
+
+            function group(digits) {
+                return digits.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+            }
+
+            /* Reads typed text into its display form and its number. Only
+               digits, the decimal separator and a leading minus count, so
+               a typed thousands separator is simply re-placed. */
+            function read(text) {
+                text = String(text || '');
+
+                var minus = negative && /^\s*-/.test(text);
+                var at = precision > 0 ? text.indexOf(decimal) : -1;
+                var whole = (at >= 0 ? text.slice(0, at) : text).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                var fraction = at >= 0 ? text.slice(at + decimal.length).replace(/\D/g, '').slice(0, precision) : null;
+
+                if (whole === '' && fraction === null) {
+                    return { display: minus ? '-' : '', value: null };
+                }
+
+                var display = (minus ? '-' : '') + group(whole === '' ? '0' : whole) + (fraction !== null ? decimal + fraction : '');
+                var number = Number((minus ? '-' : '') + (whole || '0') + '.' + (fraction || '0'));
+
+                return { display: display, value: number };
+            }
+
+            function format(number) {
+                if (number === null || number === undefined || number === '' || isNaN(Number(number))) {
+                    return '';
+                }
+
+                number = Number(number);
+
+                var minus = number < 0 && negative;
+                var parts = Math.abs(number).toFixed(precision).split('.');
+
+                return (minus ? '-' : '') + group(parts[0]) + (precision > 0 ? decimal + parts[1] : '');
+            }
+
+            /* Characters that survive read(), used to put the caret back. */
+            function significant(text) {
+                var count = 0;
+
+                for (var i = 0; i < text.length; i++) {
+                    if (/\d|-/.test(text[i]) || text.substr(i, decimal.length) === decimal) {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+
+            return {
+                value: null,
+
+                init: function () {
+                    var self = this;
+
+                    try {
+                        var initial = JSON.parse(this.$el.dataset.auiValue || 'null');
+
+                        this.value = typeof initial === 'number' ? initial : null;
+                    } catch (e) {}
+
+                    /* A server-side change arrives here through x-modelable. */
+                    this.$watch('value', function (value) {
+                        var input = self.$refs.input;
+
+                        if (read(input.value).value !== value) {
+                            input.value = format(value);
+                        }
+                    });
+                },
+
+                get raw() {
+                    if (this.value === null) {
+                        return '';
+                    }
+
+                    var text = this.value.toFixed(precision);
+
+                    return precision > 0 ? text.replace(/\.?0+$/, '') || '0' : text;
+                },
+
+                type: function (event) {
+                    var input = event.target;
+                    var caret = input.selectionStart === null ? input.value.length : input.selectionStart;
+                    var before = significant(input.value.slice(0, caret));
+                    var result = read(input.value);
+
+                    input.value = result.display;
+                    this.value = result.value;
+
+                    /* Walk the new text until as many digits sit left of the caret. */
+                    var position = 0;
+                    var seen = 0;
+
+                    while (position < result.display.length && seen < before) {
+                        if (significant(result.display.charAt(position)) || result.display.substr(position, decimal.length) === decimal) {
+                            seen++;
+                        }
+
+                        position++;
+                    }
+
+                    if (document.activeElement === input) {
+                        input.setSelectionRange(position, position);
+                    }
+                },
+
+                /* On leaving, pad the decimals: "1.250,5" becomes "1.250,50". */
+                settle: function () {
+                    this.$refs.input.value = format(this.value);
+                },
+            };
+        },
+
+        /**
+         * Free-text tags (<x-avian::tags>). Enter, comma and Tab turn the
+         * typed text into a tag, pasted text is split on commas and new
+         * lines, and Backspace in the empty box takes the last tag back.
+         */
+        auiTags: function (config) {
+            config = config || {};
+
+            var max = Number(config.max) > 0 ? Number(config.max) : null;
+            var unique = config.unique !== false;
+
+            return {
+                tags: [],
+
+                init: function () {
+                    try {
+                        var initial = JSON.parse(this.$el.dataset.auiValue || '[]');
+
+                        this.tags = Array.isArray(initial) ? initial.map(String) : [];
+                    } catch (e) {}
+                },
+
+                get full() {
+                    return max !== null && this.tags.length >= max;
+                },
+
+                add: function (text) {
+                    var self = this;
+                    var added = false;
+
+                    String(text || '').split(/[,\n\r\t]+/).forEach(function (tag) {
+                        tag = tag.trim();
+
+                        if (tag === '' || self.full || (unique && self.tags.indexOf(tag) !== -1)) {
+                            return;
+                        }
+
+                        self.tags.push(tag);
+                        added = true;
+                    });
+
+                    return added;
+                },
+
+                remove: function (index) {
+                    this.tags.splice(index, 1);
+
+                    var self = this;
+
+                    this.$nextTick(function () {
+                        self.$refs.input.focus();
+                    });
+                },
+
+                commit: function () {
+                    var input = this.$refs.input;
+
+                    if (input.value.trim() !== '') {
+                        this.add(input.value);
+                        input.value = '';
+                    }
+                },
+
+                keydown: function (event) {
+                    var input = event.target;
+
+                    if (event.isComposing) {
+                        return;
+                    }
+
+                    if (event.key === 'Enter' || event.key === ',' || (event.key === 'Tab' && input.value.trim() !== '')) {
+                        if (event.key !== 'Tab' || ! this.full) {
+                            event.preventDefault();
+                        }
+
+                        this.commit();
+
+                        return;
+                    }
+
+                    if (event.key === 'Backspace' && input.value === '' && this.tags.length) {
+                        event.preventDefault();
+                        input.value = this.tags.pop();
+                    }
+                },
+
+                /* A value picked from the suggestions list arrives as one
+                   input event without typing: add it straight away. */
+                picked: function (event) {
+                    var input = event.target;
+                    var list = input.list;
+
+                    if (event.inputType && event.inputType !== 'insertReplacementText') {
+                        return;
+                    }
+
+                    if (list && Array.prototype.some.call(list.options, function (option) {
+                        return option.value === input.value;
+                    })) {
+                        this.commit();
+                    }
+                },
+
+                paste: function (event) {
+                    var text = (event.clipboardData || window.clipboardData).getData('text');
+
+                    if (/[,\n\r\t]/.test(text)) {
+                        event.preventDefault();
+                        this.add(event.target.value + text);
+                        event.target.value = '';
+                    }
+                },
+
+                focusInput: function (event) {
+                    if (event.target === this.$el && ! this.full) {
+                        this.$refs.input.focus();
+                    }
+                },
+            };
+        },
+
+        /**
+         * One-time code (<x-avian::otp>): one box per character. `value` is
+         * the whole code, which a hidden input submits and x-modelable hands
+         * to Livewire; `aui-otp-complete` fires once every box is filled.
+         */
+        auiOtp: function (config) {
+            config = config || {};
+
+            var length = Math.max(1, parseInt(config.length, 10) || 6);
+            var numeric = config.numeric !== false;
+
+            function clean(text) {
+                text = String(text || '');
+
+                return numeric ? text.replace(/\D/g, '') : text.replace(/[^a-z0-9]/gi, '').toUpperCase();
+            }
+
+            return {
+                value: '',
+
+                init: function () {
+                    var self = this;
+
+                    this.value = clean(this.$el.dataset.auiValue).slice(0, length);
+
+                    /* A server-side change arrives here through x-modelable. */
+                    this.$watch('value', function (value) {
+                        value = clean(value).slice(0, length);
+
+                        self.boxes().forEach(function (box, index) {
+                            if (box.value !== (value.charAt(index) || '')) {
+                                box.value = value.charAt(index) || '';
+                            }
+                        });
+                    });
+                },
+
+                /* $root, not $el: called from a box's own handlers, $el is that box. */
+                boxes: function () {
+                    return Array.prototype.slice.call(this.$root.querySelectorAll('.aui-otp-box'));
+                },
+
+                focusBox: function (index) {
+                    var box = this.boxes()[Math.max(0, Math.min(length - 1, index))];
+
+                    if (box) {
+                        box.focus();
+                        box.select();
+                    }
+                },
+
+                read: function () {
+                    var previous = this.value;
+                    var code = this.boxes().map(function (box) {
+                        return box.value;
+                    }).join('');
+
+                    this.value = code;
+
+                    if (code.length === length && code !== previous) {
+                        this.$dispatch('aui-otp-complete', { value: code });
+                    }
+                },
+
+                /* Spread text over the boxes from `index` on. */
+                fill: function (index, text) {
+                    var boxes = this.boxes();
+                    var chars = clean(text).split('');
+                    var last = index;
+
+                    for (var i = 0; i < chars.length && index + i < length; i++) {
+                        boxes[index + i].value = chars[i];
+                        last = index + i;
+                    }
+
+                    this.read();
+                    this.focusBox(chars.length ? last + 1 : index);
+                },
+
+                type: function (index, event) {
+                    var box = event.target;
+                    var text = clean(box.value);
+
+                    /* Autofill and some keyboards put the whole code in one box. */
+                    if (text.length > 1) {
+                        box.value = '';
+                        this.fill(index, text);
+
+                        return;
+                    }
+
+                    box.value = text;
+                    this.read();
+
+                    if (text !== '' && index < length - 1) {
+                        this.focusBox(index + 1);
+                    }
+                },
+
+                keydown: function (index, event) {
+                    var box = event.target;
+
+                    if (event.key === 'Backspace' && box.value === '' && index > 0) {
+                        event.preventDefault();
+                        this.boxes()[index - 1].value = '';
+                        this.read();
+                        this.focusBox(index - 1);
+                    } else if (event.key === 'ArrowLeft' && index > 0) {
+                        event.preventDefault();
+                        this.focusBox(index - 1);
+                    } else if (event.key === 'ArrowRight' && index < length - 1) {
+                        event.preventDefault();
+                        this.focusBox(index + 1);
+                    } else if (event.key === 'Home') {
+                        event.preventDefault();
+                        this.focusBox(0);
+                    } else if (event.key === 'End') {
+                        event.preventDefault();
+                        this.focusBox(length - 1);
+                    } else if (event.key.length === 1 && ! event.ctrlKey && ! event.metaKey && box.value !== '' && clean(event.key) !== '') {
+                        /* Typing over a filled box replaces its character. */
+                        box.value = '';
+                    }
+                },
+
+                paste: function (index, event) {
+                    this.fill(index, (event.clipboardData || window.clipboardData).getData('text'));
+                },
+            };
+        },
+
+        /**
+         * Colour field (<x-avian::color>): the browser's colour picker, a hex
+         * text box and preset swatches, all writing the same `value`.
+         */
+        auiColor: function () {
+            function normalize(color) {
+                color = String(color || '').trim().replace(/^#/, '').toLowerCase();
+
+                if (/^[0-9a-f]{3}$/.test(color)) {
+                    color = color.charAt(0) + color.charAt(0) + color.charAt(1) + color.charAt(1) + color.charAt(2) + color.charAt(2);
+                }
+
+                return /^[0-9a-f]{6}$/.test(color) ? '#' + color : null;
+            }
+
+            /* Kept outside the reactive data: the getter below writes it. */
+            var lastValid = null;
+
+            return {
+                value: '',
+
+                init: function () {
+                    this.value = this.$el.dataset.auiValue || '';
+                },
+
+                /* The picker only takes a full #rrggbb, so it keeps the last
+                   valid colour while a hex is half typed. */
+                get picker() {
+                    var color = normalize(this.value);
+
+                    if (color) {
+                        lastValid = color;
+                    }
+
+                    return color || lastValid || '#000000';
+                },
+
+                settle: function () {
+                    var color = normalize(this.value);
+
+                    if (color) {
+                        this.value = color;
+                    }
+                },
+            };
+        },
+
+        /**
+         * Star rating (<x-avian::rating>). The stars are radios; `hover`
+         * previews a rating under the pointer, and a `clearable` rating is
+         * taken back off by clicking its chosen star again.
+         */
+        auiRating: function (config) {
+            config = config || {};
+
+            return {
+                value: null,
+                hover: null,
+                clearable: config.clearable === true,
+
+                init: function () {
+                    try {
+                        var initial = JSON.parse(this.$el.dataset.auiValue || 'null');
+
+                        this.value = typeof initial === 'number' && initial > 0 ? initial : null;
+                    } catch (e) {}
+                },
+
+                pick: function (star, event) {
+                    /* The label's click is followed by one on its radio. */
+                    if (event.target.tagName === 'INPUT') {
+                        return;
+                    }
+
+                    if (this.clearable && this.value === star) {
+                        event.preventDefault();
+                        this.value = null;
+                        this.hover = null;
+                    }
+                },
+            };
+        },
+
+        /**
+         * Sortable list (<x-avian::sortable>). Items are moved in the DOM as
+         * they are dragged (pointer events, so mouse, pen and touch), or
+         * picked up with Space and moved with the arrow keys. Lists sharing
+         * a `group` trade items. After a drop each list touched re-reads its
+         * order into `value` (x-modelable), renames the moved item's hidden
+         * input to its own `name`, and the target list dispatches `aui-sort`.
+         */
+        auiSortable: function (config) {
+            config = config || {};
+
+            var messages = config.messages || {};
+            var NO_DRAG = 'a, button, input, select, textarea, label, [contenteditable], [data-no-drag]';
+
+            function say(template, item, list) {
+                var items = list ? sortItems(list) : [];
+
+                return String(template || '')
+                    .replace(':item', itemLabel(item))
+                    .replace(':position', items.indexOf(item) + 1)
+                    .replace(':total', items.length);
+            }
+
+            return {
+                value: [],
+                onPointerDown: null,
+                onKeydown: null,
+                onSync: null,
+
+                init: function () {
+                    var self = this;
+
+                    this.value = this.read();
+                    this.$el.classList.toggle('is-empty', this.value.length === 0);
+
+                    this.onPointerDown = function (event) {
+                        self.pointerDown(event);
+                    };
+
+                    this.onKeydown = function (event) {
+                        self.keydown(event);
+                    };
+
+                    /* Another list of the group moved an item in or out. */
+                    this.onSync = function () {
+                        self.sync();
+                    };
+
+                    this.$el.addEventListener('pointerdown', this.onPointerDown);
+                    this.$el.addEventListener('keydown', this.onKeydown);
+                    this.$el.addEventListener('aui-sortable-sync', this.onSync);
+                },
+
+                destroy: function () {
+                    this.$el.removeEventListener('pointerdown', this.onPointerDown);
+                    this.$el.removeEventListener('keydown', this.onKeydown);
+                    this.$el.removeEventListener('aui-sortable-sync', this.onSync);
+                },
+
+                read: function () {
+                    return sortItems(this.$el).map(function (item) {
+                        return item.dataset.auiSortValue;
+                    });
+                },
+
+                sync: function () {
+                    var name = config.name;
+
+                    sortItems(this.$el).forEach(function (item) {
+                        var input = item.querySelector('[data-aui-sort-input]');
+
+                        if (input && name) {
+                            input.name = name + '[]';
+                        } else if (input) {
+                            input.removeAttribute('name');
+                        }
+                    });
+
+                    this.$el.classList.toggle('is-empty', sortItems(this.$el).length === 0);
+                    this.value = this.read();
+                },
+
+                /* Lists this one can hand items to, in page order. */
+                lists: function () {
+                    if (! config.group) {
+                        return [this.$el];
+                    }
+
+                    var group = config.group;
+
+                    return Array.prototype.filter.call(document.querySelectorAll('.aui-sortable[data-aui-sort-group]'), function (list) {
+                        return list.dataset.auiSortGroup === group && ! list.classList.contains('is-disabled');
+                    });
+                },
+
+                /* Settles a move: both lists re-read, the target announces it. */
+                finish: function (item, from, fromIndex) {
+                    var to = item.parentElement;
+                    var toIndex = sortItems(to).indexOf(item);
+
+                    if (from !== to) {
+                        from.dispatchEvent(new CustomEvent('aui-sortable-sync'));
+                    }
+
+                    to.dispatchEvent(new CustomEvent('aui-sortable-sync'));
+
+                    if (from === to && fromIndex === toIndex) {
+                        return;
+                    }
+
+                    to.dispatchEvent(new CustomEvent('aui-sort', {
+                        bubbles: true,
+                        detail: {
+                            value: sortItems(to).map(function (element) { return element.dataset.auiSortValue; }),
+                            item: item.dataset.auiSortValue,
+                            from: listName(from),
+                            to: listName(to),
+                            fromIndex: fromIndex,
+                            toIndex: toIndex,
+                        },
+                    }));
+                },
+
+                pointerDown: function (event) {
+                    var self = this;
+                    var item = event.target.closest('.aui-sortable-item');
+
+                    if (config.disabled || event.button !== 0 || ! item || item.parentElement !== this.$el) {
+                        return;
+                    }
+
+                    if (config.handle ? ! event.target.closest('.aui-sortable-handle') : event.target.closest(NO_DRAG)) {
+                        return;
+                    }
+
+                    var from = this.$el;
+                    var fromIndex = sortItems(from).indexOf(item);
+                    var startX = event.clientX;
+                    var startY = event.clientY;
+                    var dragging = false;
+
+                    function move(moveEvent) {
+                        if (! dragging) {
+                            if (Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY) < 6) {
+                                return;
+                            }
+
+                            dragging = true;
+                            item.classList.add('is-dragging');
+                            document.body.classList.add('aui-sorting');
+                        }
+
+                        moveEvent.preventDefault();
+                        self.dragOver(item, moveEvent.clientX, moveEvent.clientY);
+
+                        /* Scroll the page when dragging near its top or bottom edge. */
+                        if (moveEvent.clientY < 40) {
+                            window.scrollBy(0, -12);
+                        } else if (moveEvent.clientY > window.innerHeight - 40) {
+                            window.scrollBy(0, 12);
+                        }
+                    }
+
+                    function end() {
+                        window.removeEventListener('pointermove', move);
+                        window.removeEventListener('pointerup', end);
+                        window.removeEventListener('pointercancel', end);
+
+                        if (! dragging) {
+                            return;
+                        }
+
+                        item.classList.remove('is-dragging');
+                        document.body.classList.remove('aui-sorting');
+
+                        /* Swallow the click the browser fires after the drop. */
+                        var swallow = function (clickEvent) {
+                            clickEvent.stopPropagation();
+                            clickEvent.preventDefault();
+                        };
+
+                        window.addEventListener('click', swallow, true);
+                        setTimeout(function () {
+                            window.removeEventListener('click', swallow, true);
+                        }, 0);
+
+                        self.finish(item, from, fromIndex);
+                    }
+
+                    window.addEventListener('pointermove', move, { passive: false });
+                    window.addEventListener('pointerup', end);
+                    window.addEventListener('pointercancel', end);
+                },
+
+                /* Puts the dragged item before or after whatever is under the pointer. */
+                dragOver: function (item, x, y) {
+                    var lists = this.lists();
+
+                    item.style.pointerEvents = 'none';
+                    var under = document.elementFromPoint(x, y);
+                    item.style.pointerEvents = '';
+
+                    var list = under ? under.closest('.aui-sortable') : null;
+
+                    if (! list || lists.indexOf(list) === -1) {
+                        return;
+                    }
+
+                    var over = under.closest('.aui-sortable-item');
+
+                    if (over === item) {
+                        return;
+                    }
+
+                    var horizontal = list.classList.contains('aui-sortable-horizontal');
+
+                    if (over && over.parentElement === list) {
+                        var rect = over.getBoundingClientRect();
+                        var before = horizontal ? x < rect.left + rect.width / 2 : y < rect.top + rect.height / 2;
+                        var target = before ? over : over.nextElementSibling;
+
+                        if (target !== item) {
+                            this.place(item, list, target);
+                        }
+
+                        return;
+                    }
+
+                    if (over) {
+                        return;
+                    }
+
+                    /* Over the list's own space: past its last item, or an empty list. */
+                    var items = sortItems(list);
+                    var last = items[items.length - 1];
+
+                    if (! last) {
+                        this.place(item, list, list.firstElementChild);
+                    } else if (last !== item) {
+                        var box = last.getBoundingClientRect();
+
+                        if (horizontal ? x > box.right : y > box.bottom) {
+                            this.place(item, list, last.nextElementSibling);
+                        }
+                    }
+                },
+
+                place: function (item, list, before) {
+                    var from = item.parentElement;
+
+                    list.insertBefore(item, before);
+                    list.classList.remove('is-empty');
+                    from.classList.toggle('is-empty', sortItems(from).length === 0);
+                },
+
+                keydown: function (event) {
+                    var item = event.target.closest('.aui-sortable-item');
+
+                    if (config.disabled || ! item || item.parentElement !== this.$el) {
+                        return;
+                    }
+
+                    if (config.handle && ! event.target.closest('.aui-sortable-handle')) {
+                        return;
+                    }
+
+                    if (config.handle ? false : event.target !== item) {
+                        return;
+                    }
+
+                    var grab = sortGrab && sortGrab.item === item ? sortGrab : null;
+                    var key = event.key;
+
+                    if (! grab) {
+                        if (key === ' ' || key === 'Enter') {
+                            event.preventDefault();
+                            sortGrab = { item: item, from: this.$el, fromIndex: sortItems(this.$el).indexOf(item), next: item.nextElementSibling };
+                            item.classList.add('is-grabbed');
+                            this.announce(say(messages.picked, item, this.$el));
+                        }
+
+                        return;
+                    }
+
+                    var focused = event.target;
+                    var horizontal = config.horizontal;
+                    var back = horizontal ? 'ArrowLeft' : 'ArrowUp';
+                    var forward = horizontal ? 'ArrowRight' : 'ArrowDown';
+                    var across = horizontal ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
+
+                    if (key === back || key === forward) {
+                        event.preventDefault();
+
+                        var items = sortItems(this.$el);
+                        var index = items.indexOf(item);
+                        var sibling = items[index + (key === back ? -1 : 1)];
+
+                        if (sibling) {
+                            this.$el.insertBefore(item, key === back ? sibling : sibling.nextElementSibling);
+                        }
+                    } else if (across[key] && config.group) {
+                        event.preventDefault();
+
+                        var lists = this.lists();
+                        var target = lists[lists.indexOf(this.$el) + across[key]];
+
+                        if (target) {
+                            var position = sortItems(this.$el).indexOf(item);
+                            var targetItems = sortItems(target);
+                            var anchor = targetItems[Math.min(position, targetItems.length)];
+                            var tail = targetItems[targetItems.length - 1];
+
+                            this.place(item, target, anchor || (tail ? tail.nextElementSibling : target.firstElementChild));
+                        }
+                    } else if (key === ' ' || key === 'Enter' || key === 'Tab') {
+                        if (key !== 'Tab') {
+                            event.preventDefault();
+                        }
+
+                        sortGrab = null;
+                        item.classList.remove('is-grabbed');
+                        this.finish(item, grab.from, grab.fromIndex);
+                        this.announce(say(messages.dropped, item, item.parentElement));
+
+                        return;
+                    } else if (key === 'Escape') {
+                        event.preventDefault();
+                        sortGrab = null;
+                        item.classList.remove('is-grabbed');
+                        grab.from.insertBefore(item, grab.next && grab.next.parentElement === grab.from ? grab.next : null);
+                        grab.from.dispatchEvent(new CustomEvent('aui-sortable-sync'));
+                        item.parentElement.dispatchEvent(new CustomEvent('aui-sortable-sync'));
+                        this.announce(say(messages.cancelled, item, grab.from));
+                        focused.focus();
+
+                        return;
+                    } else {
+                        return;
+                    }
+
+                    /* Moving a node can drop its focus: put it back. */
+                    focused.focus();
+                    this.announce(say(messages.moved, item, item.parentElement));
+                },
+
+                announce: function (text) {
+                    var target = sortGrab ? sortGrab.item.parentElement : this.$el;
+                    var region = target.querySelector(':scope > [aria-live]') || this.$el.querySelector(':scope > [aria-live]');
+
+                    if (region) {
+                        region.textContent = text;
+                    }
+                },
+            };
+        },
+
+        /**
+         * Carousel (<x-avian::carousel>) on a native scroll-snap track: the
+         * arrows and dots scroll it, and scrolling (a swipe, a trackpad)
+         * updates `current`. A page is one slide; the last page is the one
+         * that shows the final slide. Autoplay waits while the carousel is
+         * hovered, focused or off screen, and never runs for reduced motion.
+         */
+        auiCarousel: function (config) {
+            config = config || {};
+
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            return {
+                current: 0,
+                pages: 1,
+                hovered: false,
+                focused: false,
+                paused: ! config.autoplay || reduced,
+                timer: null,
+                resizer: null,
+
+                init: function () {
+                    var self = this;
+
+                    this.measure();
+
+                    if (window.ResizeObserver) {
+                        this.resizer = new ResizeObserver(function () {
+                            self.measure();
+                        });
+                        this.resizer.observe(this.$refs.track);
+                    }
+
+                    if (config.autoplay) {
+                        this.timer = setInterval(function () {
+                            if (self.playing && ! document.hidden) {
+                                self.next(true);
+                            }
+                        }, config.autoplay);
+                    }
+                },
+
+                destroy: function () {
+                    clearInterval(this.timer);
+
+                    if (this.resizer) {
+                        this.resizer.disconnect();
+                    }
+                },
+
+                get playing() {
+                    return ! this.paused && ! this.hovered && ! this.focused;
+                },
+
+                get canPrevious() {
+                    return config.loop || this.current > 0;
+                },
+
+                get canNext() {
+                    return config.loop || this.current < this.pages - 1;
+                },
+
+                slides: function () {
+                    return Array.prototype.filter.call(this.$refs.track.children, function (child) {
+                        return child.classList.contains('aui-carousel-slide');
+                    });
+                },
+
+                /* Pages left to scroll, and each slide's "2 of 5" name. */
+                measure: function () {
+                    var track = this.$refs.track;
+                    var slides = this.slides();
+                    var label = config.slideLabel || ':number of :total';
+                    var maxScroll = track.scrollWidth - track.clientWidth;
+                    var origin = slides.length ? slides[0].offsetLeft : 0;
+
+                    /* A page starts at each slide that can still scroll to
+                       the left edge, plus one last page at the far end. */
+                    var starts = slides.filter(function (slide, index) {
+                        return index > 0 && slide.offsetLeft - origin < maxScroll - 2;
+                    }).length;
+
+                    slides.forEach(function (slide, index) {
+                        slide.setAttribute('aria-label', label.replace(':number', index + 1).replace(':total', slides.length));
+                    });
+
+                    this.pages = ! slides.length ? 0 : (maxScroll > 2 ? starts + 2 : 1);
+                    this.settle();
+                },
+
+                settle: function () {
+                    var track = this.$refs.track;
+                    var slides = this.slides();
+
+                    if (! slides.length) {
+                        return;
+                    }
+
+                    var origin = slides[0].offsetLeft;
+                    var nearest = 0;
+
+                    slides.forEach(function (slide, index) {
+                        if (Math.abs(slide.offsetLeft - origin - track.scrollLeft) < Math.abs(slides[nearest].offsetLeft - origin - track.scrollLeft)) {
+                            nearest = index;
+                        }
+                    });
+
+                    /* At the far end the last page is showing, wherever it snapped. */
+                    if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) {
+                        nearest = this.pages - 1;
+                    }
+
+                    this.current = Math.min(nearest, Math.max(0, this.pages - 1));
+                },
+
+                go: function (index) {
+                    var slides = this.slides();
+
+                    if (! slides.length) {
+                        return;
+                    }
+
+                    index = Math.max(0, Math.min(this.pages - 1, index));
+                    this.current = index;
+                    this.$refs.track.scrollTo({
+                        left: slides[index].offsetLeft - slides[0].offsetLeft,
+                        behavior: reduced ? 'auto' : 'smooth',
+                    });
+                },
+
+                next: function () {
+                    if (this.current < this.pages - 1) {
+                        this.go(this.current + 1);
+                    } else if (config.loop) {
+                        this.go(0);
+                    }
+                },
+
+                previous: function () {
+                    if (this.current > 0) {
+                        this.go(this.current - 1);
+                    } else if (config.loop) {
+                        this.go(this.pages - 1);
+                    }
+                },
+
+                toggle: function () {
+                    this.paused = ! this.paused;
+                },
+            };
+        },
+
+        /**
+         * Image gallery with a lightbox (<x-avian::gallery>). The lightbox is
+         * teleported to <body>; it keeps Tab inside, locks the page scroll,
+         * moves with the arrow keys or a swipe, and hands focus back to the
+         * thumbnail that opened it.
+         */
+        auiGallery: function () {
+            return {
+                images: [],
+                index: 0,
+                isOpen: false,
+                returnFocus: null,
+                swipeX: undefined,
+                swipeY: undefined,
+
+                init: function () {
+                    try {
+                        var images = JSON.parse(this.$el.dataset.auiImages || '[]');
+
+                        this.images = Array.isArray(images) ? images : [];
+                    } catch (e) {}
+                },
+
+                destroy: function () {
+                    if (this.isOpen) {
+                        unlockScroll();
+                    }
+                },
+
+                get image() {
+                    return this.images[this.index] || { src: '', alt: '', caption: '' };
+                },
+
+                open: function (index, trigger) {
+                    var self = this;
+
+                    if (! this.images.length) {
+                        return;
+                    }
+
+                    this.index = Math.max(0, Math.min(this.images.length - 1, index));
+                    this.returnFocus = trigger || document.activeElement;
+
+                    if (! this.isOpen) {
+                        lockScroll();
+                    }
+
+                    this.isOpen = true;
+                    this.$nextTick(function () {
+                        self.$refs.close.focus();
+                    });
+                },
+
+                close: function () {
+                    if (! this.isOpen) {
+                        return;
+                    }
+
+                    this.isOpen = false;
+                    unlockScroll();
+                    restoreFocus(this.returnFocus, this.$refs.dialog);
+                },
+
+                next: function () {
+                    this.index = (this.index + 1) % this.images.length;
+                },
+
+                previous: function () {
+                    this.index = (this.index - 1 + this.images.length) % this.images.length;
+                },
+
+                keydown: function (event) {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        this.close();
+                    } else if (event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        this.next();
+                    } else if (event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        this.previous();
+                    } else if (event.key === 'Home') {
+                        event.preventDefault();
+                        this.index = 0;
+                    } else if (event.key === 'End') {
+                        event.preventDefault();
+                        this.index = this.images.length - 1;
+                    } else if (event.key === 'Tab') {
+                        trapTab(event, this.$refs.dialog);
+                    }
+                },
+
+                swipeStart: function (event) {
+                    this.swipeX = event.clientX;
+                    this.swipeY = event.clientY;
+                },
+
+                swipeEnd: function (event) {
+                    if (this.swipeX === undefined || this.images.length < 2) {
+                        return;
+                    }
+
+                    var dx = event.clientX - this.swipeX;
+                    var dy = event.clientY - this.swipeY;
+
+                    this.swipeX = undefined;
+
+                    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                        dx < 0 ? this.next() : this.previous();
+                    }
                 },
             };
         },

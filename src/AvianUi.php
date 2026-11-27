@@ -289,12 +289,54 @@ class AvianUi
     }
 
     /**
+     * Queue a toast for `<x-avian::toasts />`.
+     *
+     * It is flashed for the next request (after a redirect) by default, or
+     * shown on the current one with `now`. Calling it again in the same
+     * request adds another toast instead of replacing the first.
+     */
+    public function toast(
+        string $message,
+        string $variant = 'success',
+        ?string $title = null,
+        ?int $duration = null,
+        bool $now = false,
+    ): static {
+        $session = $this->session();
+
+        if ($session === null || $message === '') {
+            return $this;
+        }
+
+        $toast = array_filter(
+            ['message' => $message, 'variant' => $variant, 'title' => $title, 'duration' => $duration],
+            fn (mixed $value): bool => $value !== null,
+        );
+
+        // A `toast` flashed by the previous request is being shown on this
+        // one, so a toast for the next request starts a fresh list; one
+        // flashed earlier in this request, or shown now, is added to.
+        $flashedHere = in_array('toast', (array) $session->get('_flash.new', []), true);
+        $existing = $now || $flashedHere ? $session->get('toast') : null;
+
+        if (is_string($existing) || (is_array($existing) && ! array_is_list($existing))) {
+            $existing = [$existing];
+        }
+
+        $toasts = [...(is_array($existing) ? $existing : []), $toast];
+
+        $now ? $session->now('toast', $toasts) : $session->flash('toast', $toasts);
+
+        return $this;
+    }
+
+    /**
      * Get the toasts flashed to the session for the current request.
      *
      * Reads `success`, `error`, `warning` and `info` messages, plus a `toast`
      * entry holding a message, an options array or a list of options arrays.
      *
-     * @return list<array{variant: string, message: string, title: string|null}>
+     * @return list<array{variant: string, message: string, title: string|null, duration?: int}>
      */
     public function flashedToasts(): array
     {
@@ -327,11 +369,17 @@ class AvianUi
                 continue;
             }
 
-            $toasts[] = [
+            $item = [
                 'variant' => is_string($toast['variant'] ?? null) ? $toast['variant'] : 'success',
                 'message' => $toast['message'],
                 'title' => is_string($toast['title'] ?? null) ? $toast['title'] : null,
             ];
+
+            if (is_int($toast['duration'] ?? null)) {
+                $item['duration'] = $toast['duration'];
+            }
+
+            $toasts[] = $item;
         }
 
         return $toasts;

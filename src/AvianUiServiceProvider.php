@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvianUi\AvianUi;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,6 +39,8 @@ class AvianUiServiceProvider extends ServiceProvider
 
         $this->registerBladeComponents();
 
+        $this->registerMacros();
+
         if (! $this->app->runningInConsole()) {
             return;
         }
@@ -58,6 +61,23 @@ class AvianUiServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../public' => public_path('vendor/avian-ui'),
         ], ['avian-ui', 'avian-ui-assets']);
+    }
+
+    /**
+     * Register `->toast()` on redirects: `return back()->toast('Order saved.');`
+     */
+    protected function registerMacros(): void
+    {
+        if (RedirectResponse::hasMacro('toast')) {
+            return;
+        }
+
+        RedirectResponse::macro('toast', function (string $message, string $variant = 'success', ?string $title = null, ?int $duration = null): RedirectResponse {
+            /** @var RedirectResponse $this */
+            app(AvianUi::class)->toast($message, $variant, $title, $duration);
+
+            return $this;
+        });
     }
 
     /**

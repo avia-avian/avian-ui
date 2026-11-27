@@ -34,6 +34,34 @@
         array_map(fn (int $month): int => (($index + 3) * 137 + $month * 89) % 900 + 100, range(1, 6)),
     ])->all();
 
+    $tableSearch = trim((string) request('table_search', ''));
+    $tablePerPage = in_array(request()->integer('table_per_page', 5), [5, 10, 25], true) ? request()->integer('table_per_page', 5) : 5;
+    $tablePage = max(1, request()->integer('table_page', 1));
+    $tableStockRows = collect([
+        ['SO-2026-0412', 'Toko Sinar Jaya', 'Jakarta', 'success', 'Paid', 12450000, 'Deliver before noon'],
+        ['SO-2026-0413', 'CV Maju Bangun', 'Bekasi', 'warning', 'Pending', 4780000, ''],
+        ['SO-2026-0414', 'UD Sumber Rejeki', 'Bandung', 'danger', 'Overdue', 8900000, 'Second reminder sent'],
+        ['SO-2026-0415', 'PT Graha Karya', 'Surabaya', 'success', 'Paid', 21300000, 'Project order, tower B'],
+        ['SO-2026-0416', 'Toko Bangunan Abadi', 'Semarang', 'info', 'Shipped', 3150000, ''],
+        ['SO-2026-0417', 'CV Cahaya Baru', 'Medan', 'warning', 'Pending', 6620000, 'Call before delivery'],
+        ['SO-2026-0418', 'Toko Makmur Sentosa', 'Makassar', 'success', 'Paid', 9875000, ''],
+        ['SO-2026-0419', 'UD Karya Mandiri', 'Malang', 'info', 'Shipped', 2440000, 'Partial shipment'],
+    ])->filter(fn (array $row): bool => $tableSearch === '' || str_contains(strtolower($row[0].' '.$row[1].' '.$row[2]), strtolower($tableSearch)))->values();
+    $tableSalesOrders = (new \Illuminate\Pagination\LengthAwarePaginator(
+        items: $tableStockRows->forPage($tablePage, $tablePerPage)->values(),
+        total: $tableStockRows->count(),
+        perPage: $tablePerPage,
+        currentPage: $tablePage,
+        options: ['path' => url()->current(), 'pageName' => 'table_page'],
+    ))->withQueryString();
+
+    $selectProps = [
+        ['value', 'mixed', 'null', 'Row checkbox: the value this row adds to the selection, usually the record id.'],
+        ['all', 'bool', 'false', 'Renders the select-all <th> instead. A table built from headers adds it itself; with a custom head slot, put it there.'],
+        ['label', 'string|null', "'Select row' / 'Select all'", 'Accessible name of the checkbox.'],
+        ['disabled', 'bool', 'false', 'Row checkbox: shows it but keeps the row from being ticked.'],
+    ];
+
     $rowProps = [
         ['details (slot)', 'slot', '—', 'Content of the hidden detail row. Without it the row is a plain row (with an empty toggle cell).'],
         ['expanded', 'bool', 'false', 'Starts the row open.'],
@@ -44,7 +72,7 @@
     ];
 
     $props = [
-        ['headers', 'array', '[]', "Column headings, in order. Use an empty string for a column without a heading (e.g. actions). An entry can also be ['label' => ..., 'sort' => ..., 'align' => ...] for a sortable or aligned column."],
+        ['headers', 'array', '[]', "Column headings, in order. Use an empty string for a column without a heading (e.g. actions). An entry can also be ['label' => ..., 'sort' => ..., 'align' => ..., 'hidden' => ..., 'hideable' => ...] for a sortable or aligned column, one that starts hidden (with column-toggle), or one left out of the column menu."],
         ['sort-by', 'string|null', 'null', 'Column currently sorted by. Defaults to the ?sort= query parameter.'],
         ['sort-direction', "'asc'|'desc'|null", 'null', 'Direction of the current sort. Defaults to the ?direction= query parameter.'],
         ['sort-param', 'string', "'sort'", 'Query parameter sort links set to the column key.'],
@@ -63,8 +91,21 @@
         ['sticky-columns', 'int', '0', 'Freezes this many columns on the left while the table scrolls sideways.'],
         ['sticky-columns-end', 'int', '0', 'Freezes this many columns on the right, e.g. row actions.'],
         ['max-height', 'string|int|null', 'null', "Height the table scrolls in. An int is pixels; any CSS length works. Defaults to '70vh' with a sticky header or footer."],
+        ['search', 'bool|string', 'false', 'Adds a search box above the table. true uses ?search=; a string names the query parameter. It submits a GET form that keeps the other query parameters and starts again from page 1.'],
+        ['search-model', 'string|null', 'null', 'Livewire property the search box binds to (wire:model.live, debounced 300 ms) instead of the GET form. Shows the box on its own.'],
+        ['search-placeholder', 'string|null', "'Search'", 'Placeholder and accessible name of the search box.'],
+        ['per-page', 'array|null', 'null', 'Page sizes for a "Per page" picker, e.g. [10, 25, 50]. The current size is read from the paginator. Picking one submits the GET form.'],
+        ['per-page-param', 'string', "'per_page'", 'Query parameter the page-size picker sets.'],
+        ['per-page-model', 'string|null', 'null', 'Livewire property the page-size picker binds to (wire:model.live) instead of the GET form.'],
+        ['selectable', 'bool', 'false', 'Adds a checkbox column (put <x-avian::table.select> in each row) and a bar with the bulk slot while rows are chosen. Alpine\'s selected holds the chosen values.'],
+        ['selection-name', 'string', "'selected'", 'Name the row checkboxes submit as (selected[]), so a form around the table posts the chosen ids.'],
+        ['selection-model', 'string|null', 'null', 'Livewire property bound to the chosen values. The row checkboxes then submit nothing.'],
+        ['column-toggle', 'bool', 'false', 'Adds a "Columns" menu to show and hide columns, remembered in the browser.'],
+        ['column-storage', 'string|null', 'null', 'localStorage key the hidden columns are kept under. Defaults to one built from the page path and the column labels.'],
         ['head (slot)', 'slot', '—', 'Replaces the generated header row with your own <tr>(s).'],
         ['foot (slot)', 'slot', '—', 'Rows for a <tfoot>, e.g. totals.'],
+        ['toolbar (slot)', 'slot', '—', 'Your own controls (filters, an export button) at the end of the toolbar row above the table.'],
+        ['bulk (slot)', 'slot', '—', 'Actions in the bar that shows while rows are selected, next to the count and a "Clear selection" button. Alpine\'s selected is in scope.'],
     ];
 
     $livewireSorting = [
@@ -330,6 +371,155 @@
                 BLADE,
         ],
         [
+            'title' => 'Data table: search, page size and column toggle',
+            'text' => 'search and per-page submit a GET form, so apply them in the query and keep them in the page links with withQueryString(). The form starts again from page 1 and keeps the other query parameters, such as the sort.',
+            'code' => <<<'BLADE'
+                {{-- Controller:
+                    $orders = Order::query()
+                        ->when($request->input('search'), fn ($query, $search) => $query->where('number', 'like', "%{$search}%"))
+                        ->latest()
+                        ->paginate($request->integer('per_page', 10))
+                        ->withQueryString();
+                --}}
+
+                <x-avian::table
+                    :headers="[
+                        ['label' => 'Order', 'sort' => 'number', 'hideable' => false],
+                        'Customer',
+                        'City',
+                        ['label' => 'Total', 'align' => 'right'],
+                        ['label' => 'Notes', 'hidden' => true],
+                    ]"
+                    :paginator="$orders"
+                    search
+                    search-placeholder="Search orders"
+                    :per-page="[10, 25, 50]"
+                    column-toggle
+                >
+                    <x-slot:toolbar>
+                        <x-avian::button size="sm" variant="light" icon="fas fa-file-export" :href="route('orders.export', request()->query())">Export</x-avian::button>
+                    </x-slot:toolbar>
+
+                    @foreach ($orders as $order)
+                        <tr>...</tr>
+                    @endforeach
+                </x-avian::table>
+                BLADE,
+        ],
+        [
+            'title' => 'Bulk delete with a form',
+            'text' => 'Row checkboxes are named selected[] (change it with selection-name), so a form around the table posts the chosen ids. A submit button in the bulk slot picks the endpoint with formaction.',
+            'code' => <<<'BLADE'
+                <form method="POST">
+                    @csrf
+                    @method('DELETE')
+
+                    <x-avian::table :headers="['Order', 'Customer', 'Total']" :paginator="$orders" selectable>
+                        <x-slot:bulk>
+                            <x-avian::button size="sm" variant="danger" type="submit" formaction="{{ route('orders.bulk-destroy') }}">Delete</x-avian::button>
+                        </x-slot:bulk>
+
+                        @foreach ($orders as $order)
+                            <tr>
+                                <x-avian::table.select :value="$order->id" :label="'Select '.$order->number" />
+                                <td>{{ $order->number }}</td>
+                                <td>{{ $order->customer->name }}</td>
+                                <td class="aui-table-align-right">{{ number_format($order->total, 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </x-avian::table>
+                </form>
+
+                // Controller
+                $ids = $request->validate([
+                    'selected' => ['required', 'array'],
+                    'selected.*' => ['integer'],
+                ])['selected'];
+
+                Order::whereKey($ids)->delete();
+                BLADE,
+        ],
+        [
+            'title' => 'Custom head with a select-all cell',
+            'code' => <<<'BLADE'
+                <x-avian::table :columns="3" selectable>
+                    <x-slot:head>
+                        <tr>
+                            <x-avian::table.select all />
+                            <th>Order</th>
+                            <th>Customer</th>
+                        </tr>
+                    </x-slot:head>
+
+                    @foreach ($orders as $order)
+                        <tr>
+                            <x-avian::table.select :value="$order->id" :disabled="$order->is_locked" />
+                            <td>{{ $order->number }}</td>
+                            <td>{{ $order->customer->name }}</td>
+                        </tr>
+                    @endforeach
+                </x-avian::table>
+                BLADE,
+        ],
+        [
+            'title' => 'Data table with Livewire',
+            'text' => 'search-model and per-page-model bind the toolbar to properties and selection-model binds the chosen ids. In the bulk slot, Alpine\'s selected holds them too. Reset the page when the search changes.',
+            'code' => <<<'BLADE'
+                use Livewire\WithPagination;
+
+                use WithPagination;
+
+                public string $search = '';
+                public int $perPage = 10;
+                public array $selected = [];
+
+                public function updatedSearch(): void
+                {
+                    $this->resetPage();
+                }
+
+                public function archive(array $ids): void
+                {
+                    Order::whereKey($ids)->update(['archived_at' => now()]);
+                    $this->selected = [];
+                }
+
+                public function render()
+                {
+                    return view('livewire.orders-table', [
+                        'orders' => Order::where('number', 'like', "%{$this->search}%")->latest()->paginate($this->perPage),
+                    ]);
+                }
+
+                {{-- resources/views/livewire/orders-table.blade.php --}}
+                <div>
+                    <x-avian::table
+                        :headers="['Order', 'Customer', 'Total']"
+                        :paginator="$orders"
+                        search-model="search"
+                        per-page-model="perPage"
+                        :per-page="[10, 25, 50]"
+                        selectable
+                        selection-model="selected"
+                        column-toggle
+                    >
+                        <x-slot:bulk>
+                            <x-avian::button size="sm" variant="light" icon="fas fa-box-archive" x-on:click="$wire.archive(selected)">Archive</x-avian::button>
+                        </x-slot:bulk>
+
+                        @foreach ($orders as $order)
+                            <tr wire:key="order-{{ $order->id }}">
+                                <x-avian::table.select :value="$order->id" />
+                                <td>{{ $order->number }}</td>
+                                <td>{{ $order->customer->name }}</td>
+                                <td class="aui-table-align-right">{{ number_format($order->total, 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </x-avian::table>
+                </div>
+                BLADE,
+        ],
+        [
             'title' => 'Inside a card',
             'code' => <<<'BLADE'
                 <x-avian::card title="Users" :padded="false">
@@ -344,11 +534,54 @@
 <p class="aui-showcase-lead">
     A styled <code>&lt;table&gt;</code> that scrolls horizontally on small screens, draws its own header
     from a list of column names, renders pagination when you hand it a paginator and shows an empty
-    state when there are no rows.
+    state when there are no rows. Add <code>search</code>, <code>per-page</code>, <code>selectable</code> and
+    <code>column-toggle</code> to turn it into a data table with a toolbar, row selection and bulk actions.
 </p>
 
 <div class="aui-showcase-demo">
     <div class="aui-stack" style="gap: 20px">
+        <x-avian::card :padded="false">
+            <x-avian::table
+                :headers="[
+                    ['label' => 'Order', 'hideable' => false],
+                    'Customer',
+                    'City',
+                    'Status',
+                    ['label' => 'Total', 'align' => 'right'],
+                    ['label' => 'Notes', 'hidden' => true],
+                ]"
+                :paginator="$tableSalesOrders"
+                search="table_search"
+                search-placeholder="Search orders, customers or cities"
+                :per-page="[5, 10, 25]"
+                per-page-param="table_per_page"
+                selectable
+                selection-name="table_selected"
+                column-toggle
+                column-storage="avian-ui-docs:table-orders"
+                empty="No orders match your search"
+            >
+                <x-slot:toolbar>
+                    <x-avian::button size="sm" variant="light" icon="fas fa-file-export" x-on:click="AvianUI.toast('Export started.', 'info')">Export</x-avian::button>
+                </x-slot:toolbar>
+
+                <x-slot:bulk>
+                    <x-avian::button size="sm" variant="light" icon="fas fa-box-archive" x-on:click="AvianUI.toast(selected.length + (selected.length === 1 ? ' order' : ' orders') + ' archived: ' + selected.join(', '), 'success'); selected = []">Archive</x-avian::button>
+                </x-slot:bulk>
+
+                @foreach ($tableSalesOrders as [$number, $customer, $city, $variant, $status, $total, $notes])
+                    <tr>
+                        <x-avian::table.select :value="$number" :label="'Select '.$number" />
+                        <td><strong>{{ $number }}</strong></td>
+                        <td>{{ $customer }}</td>
+                        <td>{{ $city }}</td>
+                        <td><x-avian::badge :variant="$variant" dot>{{ $status }}</x-avian::badge></td>
+                        <td class="aui-table-align-right">Rp {{ number_format($total, 0, ',', '.') }}</td>
+                        <td>{{ $notes ?: '—' }}</td>
+                    </tr>
+                @endforeach
+            </x-avian::table>
+        </x-avian::card>
         <x-avian::card :padded="false">
             <x-avian::table :headers="['Name', 'Role', 'Status', '']" :paginator="$tableUsers">
                 @foreach ($tableUsers as [$name, $role, $variant, $status])
@@ -481,6 +714,9 @@
         <li>Headers with a <code>sort</code> key become links that set <code>?sort=</code> and <code>?direction=</code>. The table only draws the state; your query does the ordering.</li>
         <li>Dropdowns inside rows are positioned so the scroll wrapper doesn't clip them.</li>
         <li><code>sticky-header</code>, <code>sticky-footer</code>, <code>sticky-columns</code> and <code>sticky-columns-end</code> freeze rows and columns with <code>position: sticky</code>. Frozen columns are measured in the browser, so they keep lining up as content changes, including after a Livewire update. On a screen too narrow to show anything next to them they let go, the right-hand ones first.</li>
+        <li><code>search</code> and <code>per-page</code> add a toolbar with a search box and a page-size picker. Both submit a GET form to the current URL that keeps the other query parameters and drops the page number, so the controller reads <code>$request-&gt;input('search')</code> and <code>$request-&gt;integer('per_page')</code>. Under Livewire, <code>search-model</code> and <code>per-page-model</code> bind them to properties instead.</li>
+        <li><code>selectable</code> adds a checkbox column with a select-all heading (shown as mixed when only some rows are ticked) and a bar that appears while rows are selected, with the count, the <code>bulk</code> slot and a button to clear the selection. Alpine's <code>selected</code> holds the chosen values for handlers in the slot.</li>
+        <li><code>column-toggle</code> adds a Columns menu. Hidden columns are remembered in the browser under <code>column-storage</code>; a heading array can start <code>'hidden' =&gt; true</code> or stay out of the menu with <code>'hideable' =&gt; false</code>.</li>
         <li><code>&lt;x-avian::table.row&gt;</code> makes a row expandable: its <code>details</code> slot sits in a hidden row underneath that spans every column. Stripes and hover treat the pair as one row.</li>
     </ul>
 </div>
@@ -513,6 +749,26 @@
             @endforeach
         </x-avian::table>
     </div>
+</div>
+
+<div class="aui-showcase-block">
+    <h2 class="aui-showcase-heading">Checkbox props (table.select)</h2>
+    <div class="aui-showcase-props">
+        <x-avian::table :headers="['Prop', 'Type', 'Default', 'Description']" :hover="false">
+            @foreach ($selectProps as [$prop, $type, $default, $description])
+                <tr data-search-prop="{{ $prop }}">
+                    <td><code>{{ $prop }}</code></td>
+                    <td><code class="aui-showcase-type">{{ $type }}</code></td>
+                    <td><code class="aui-showcase-type">{{ $default }}</code></td>
+                    <td>{{ $description }}</td>
+                </tr>
+            @endforeach
+        </x-avian::table>
+    </div>
+    <p class="aui-showcase-note">
+        Row checkboxes submit as <code>selected[]</code> (the table's <code>selection-name</code>). A table bound with
+        <code>selection-model</code> leaves the names off and hands the ids to Livewire.
+    </p>
 </div>
 
 <div class="aui-showcase-block">

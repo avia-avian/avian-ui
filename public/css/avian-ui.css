@@ -5544,6 +5544,1539 @@ a.aui-tree-label:hover {
 }
 
 /* ==========================================================================
+   Number & currency
+   ========================================================================== */
+
+.aui-number {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: var(--aui-control-height);
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-md);
+    overflow: hidden;
+    transition: border-color var(--aui-transition), box-shadow var(--aui-transition);
+}
+
+.aui-number:focus-within {
+    border-color: var(--aui-primary);
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-number-invalid,
+.aui-number-invalid:focus-within {
+    border-color: var(--aui-danger);
+}
+
+.aui-number-sm {
+    height: var(--aui-control-height-sm);
+    border-radius: var(--aui-radius-sm);
+}
+
+.aui-number-lg {
+    height: var(--aui-control-height-lg);
+}
+
+.aui-number-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    font-size: var(--aui-font-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--aui-slate-800);
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.aui-number-input:focus {
+    outline: none;
+}
+
+.aui-number-input::-webkit-outer-spin-button,
+.aui-number-input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.aui-number-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--aui-control-height);
+    padding: 0;
+    background: var(--aui-slate-50);
+    border: 0;
+    font-size: 12px;
+    color: var(--aui-slate-600);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: background var(--aui-transition-fast), color var(--aui-transition-fast);
+}
+
+.aui-number-decrement {
+    border-right: 1px solid var(--aui-border);
+}
+
+.aui-number-increment {
+    border-left: 1px solid var(--aui-border);
+}
+
+.aui-number-button:hover:not(:disabled) {
+    background: var(--aui-primary-50);
+    color: var(--aui-primary);
+}
+
+.aui-number-button:disabled {
+    color: var(--aui-slate-300);
+    cursor: not-allowed;
+}
+
+.aui-number-sm .aui-number-button {
+    width: var(--aui-control-height-sm);
+}
+
+.aui-number-affix {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    color: var(--aui-text-muted);
+    white-space: nowrap;
+}
+
+.aui-number-prefix {
+    padding-left: 10px;
+}
+
+.aui-number-suffix {
+    padding-right: 10px;
+}
+
+.aui-number.is-disabled {
+    background: var(--aui-slate-50);
+}
+
+.aui-number.is-disabled .aui-number-input {
+    color: var(--aui-slate-500);
+    cursor: not-allowed;
+}
+
+.aui-currency-input {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Tags
+   ========================================================================== */
+
+.aui-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: var(--aui-control-height);
+    padding: 4px 8px;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-md);
+    cursor: text;
+    transition: border-color var(--aui-transition), box-shadow var(--aui-transition);
+}
+
+.aui-tags:focus-within {
+    border-color: var(--aui-primary);
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-tags-invalid,
+.aui-tags-invalid:focus-within {
+    border-color: var(--aui-danger);
+}
+
+.aui-tags-sm {
+    min-height: var(--aui-control-height-sm);
+    padding: 2px 6px;
+    border-radius: var(--aui-radius-sm);
+}
+
+.aui-tags-lg {
+    min-height: var(--aui-control-height-lg);
+}
+
+.aui-tags-chips {
+    display: contents;
+}
+
+.aui-tags-input {
+    flex: 1;
+    min-width: 90px;
+    height: 28px;
+    padding: 0 4px;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    font-size: var(--aui-font-size);
+    color: var(--aui-slate-800);
+}
+
+.aui-tags-input:focus {
+    outline: none;
+}
+
+.aui-tags-input::placeholder {
+    color: var(--aui-slate-400);
+}
+
+.aui-tags.is-disabled {
+    background: var(--aui-slate-50);
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   One-time code
+   ========================================================================== */
+
+.aui-otp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+}
+
+/* The boxes shrink rather than wrap, so a long code stays on one line. */
+.aui-otp-box {
+    flex: 0 1 44px;
+    width: 44px;
+    min-width: 28px;
+    height: 48px;
+    padding: 0;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-md);
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--aui-slate-800);
+    caret-color: var(--aui-primary);
+    transition: border-color var(--aui-transition), box-shadow var(--aui-transition);
+}
+
+.aui-otp-box:focus {
+    outline: none;
+    border-color: var(--aui-primary);
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-otp-invalid .aui-otp-box {
+    border-color: var(--aui-danger);
+}
+
+.aui-otp-box:disabled {
+    background: var(--aui-slate-50);
+    color: var(--aui-slate-500);
+    cursor: not-allowed;
+}
+
+.aui-otp-sm .aui-otp-box {
+    flex-basis: 36px;
+    width: 36px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.aui-otp-lg .aui-otp-box {
+    flex-basis: 52px;
+    width: 52px;
+    height: 58px;
+    font-size: 24px;
+}
+
+.aui-otp-separator {
+    flex-shrink: 0;
+    width: 8px;
+    height: 2px;
+    background: var(--aui-slate-300);
+    border-radius: 1px;
+}
+
+/* Carries `required` for the browser's own check, out of sight. */
+.aui-otp-validity {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.aui-otp {
+    position: relative;
+}
+
+/* ==========================================================================
+   Colour
+   ========================================================================== */
+
+.aui-color-control {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.aui-color-swatch {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--aui-control-height);
+    background: var(--aui-color-value, #000);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-md);
+    box-shadow: inset 0 0 0 2px var(--aui-surface);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.aui-color-picker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.aui-color-swatch:focus-within {
+    border-color: var(--aui-primary);
+    box-shadow: inset 0 0 0 2px var(--aui-surface), 0 0 0 3px var(--aui-ring);
+}
+
+.aui-color-input {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-transform: lowercase;
+}
+
+.aui-color-sm .aui-color-swatch {
+    width: var(--aui-control-height-sm);
+    border-radius: var(--aui-radius-sm);
+}
+
+.aui-color-lg .aui-color-swatch {
+    width: var(--aui-control-height-lg);
+}
+
+.aui-color.is-disabled .aui-color-swatch {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.aui-color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.aui-color-preset {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: var(--aui-color-value);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: var(--aui-radius-full);
+    cursor: pointer;
+    transition: transform var(--aui-transition-fast), box-shadow var(--aui-transition-fast);
+}
+
+.aui-color-preset:hover {
+    transform: scale(1.1);
+}
+
+.aui-color-preset:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-color-preset[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--aui-surface), 0 0 0 4px var(--aui-color-value);
+}
+
+.aui-color-preset:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ==========================================================================
+   Rating
+   ========================================================================== */
+
+.aui-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.aui-rating-sm {
+    font-size: 16px;
+}
+
+.aui-rating-lg {
+    font-size: 30px;
+}
+
+.aui-rating-star {
+    position: relative;
+    display: inline-flex;
+    padding: 2px;
+    color: var(--aui-slate-200);
+    cursor: pointer;
+    transition: color var(--aui-transition-fast), transform var(--aui-transition-fast);
+}
+
+.aui-rating-star.is-on {
+    color: var(--aui-tone, var(--aui-warning));
+}
+
+/* While the pointer previews a rating, the lit stars take the darker shade. */
+.aui-rating-star.is-on.is-hover {
+    color: var(--aui-tone-hover, var(--aui-warning-hover));
+}
+
+.aui-rating-star:hover {
+    transform: scale(1.12);
+}
+
+.aui-rating-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.aui-rating-star:has(.aui-rating-input:focus-visible) {
+    border-radius: var(--aui-radius-sm);
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-rating-invalid .aui-rating-star:not(.is-on) {
+    color: var(--aui-danger-border);
+}
+
+.aui-rating.is-disabled .aui-rating-star {
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
+.aui-rating-value {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aui-text-muted);
+}
+
+/* Read-only: a second, coloured star clipped to the score's fraction. */
+.aui-rating-readonly .aui-rating-star {
+    cursor: default;
+}
+
+.aui-rating-readonly .aui-rating-star:hover {
+    transform: none;
+}
+
+.aui-rating-full {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    color: var(--aui-tone, var(--aui-warning));
+    clip-path: inset(0 calc(100% - var(--aui-rating-fill, 0%)) 0 0);
+}
+
+/* ==========================================================================
+   Dropzone
+   ========================================================================== */
+
+.aui-dropzone {
+    position: relative;
+}
+
+.aui-dropzone-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 24px 16px;
+    background: var(--aui-surface-muted);
+    border: 2px dashed var(--aui-slate-300);
+    border-radius: var(--aui-radius-lg);
+    font-family: inherit;
+    text-align: center;
+    color: var(--aui-text);
+    cursor: pointer;
+    transition: background var(--aui-transition), border-color var(--aui-transition);
+}
+
+.aui-dropzone-area:hover,
+.aui-dropzone.is-dragging .aui-dropzone-area {
+    background: var(--aui-primary-50);
+    border-color: var(--aui-primary);
+}
+
+.aui-dropzone-area:focus-visible {
+    outline: none;
+    border-color: var(--aui-primary);
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-dropzone-area:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.aui-dropzone-invalid .aui-dropzone-area {
+    border-color: var(--aui-danger-border);
+}
+
+.aui-dropzone-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--aui-primary-light);
+    border-radius: var(--aui-radius-full);
+    font-size: 18px;
+    color: var(--aui-primary);
+}
+
+.aui-dropzone-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--aui-slate-800);
+}
+
+.aui-dropzone-text {
+    font-size: 12px;
+    color: var(--aui-text-muted);
+}
+
+.aui-dropzone-files {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aui-dropzone-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-md);
+}
+
+.aui-dropzone-thumb {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: var(--aui-radius-sm);
+    background: var(--aui-slate-100);
+}
+
+.aui-dropzone-thumb-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--aui-slate-500);
+}
+
+.aui-dropzone-file-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.aui-dropzone-file-name {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aui-slate-800);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.aui-dropzone-file-size {
+    font-size: 12px;
+    color: var(--aui-text-muted);
+}
+
+.aui-dropzone-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--aui-radius-full);
+    color: var(--aui-slate-500);
+    cursor: pointer;
+}
+
+.aui-dropzone-remove:hover {
+    background: var(--aui-danger-soft);
+    color: var(--aui-danger);
+}
+
+.aui-dropzone-progress {
+    height: 4px;
+    margin-top: 10px;
+    background: var(--aui-slate-100);
+    border-radius: var(--aui-radius-full);
+    overflow: hidden;
+}
+
+.aui-dropzone-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--aui-primary);
+    transition: width var(--aui-transition);
+}
+
+.aui-dropzone-rejected {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--aui-danger);
+}
+
+/* ==========================================================================
+   Data table tools
+   ========================================================================== */
+
+.aui-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-top: 6px;
+}
+
+/* In an unpadded card the tools get the card's inner spacing. */
+.aui-card > .aui-data-table > .aui-table-toolbar,
+.aui-card-content > .aui-data-table > .aui-table-toolbar {
+    padding: 16px 16px 0;
+}
+
+.aui-card > .aui-data-table > .aui-table-bulk,
+.aui-card-content > .aui-data-table > .aui-table-bulk {
+    margin-right: 16px;
+    margin-left: 16px;
+}
+
+.aui-table-filters {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+}
+
+.aui-table-search {
+    flex: 0 1 280px;
+    min-width: 180px;
+}
+
+.aui-table-per-page {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--aui-text-muted);
+    white-space: nowrap;
+}
+
+.aui-table-per-page .aui-combobox {
+    width: 80px;
+}
+
+.aui-table-toolbar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.aui-table-toolbar-end:empty {
+    display: none;
+}
+
+.aui-table-columns {
+    position: relative;
+}
+
+.aui-table-columns-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    min-width: 200px;
+    max-height: 320px;
+    padding: 10px 12px;
+    overflow-y: auto;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border-soft);
+    border-radius: var(--aui-radius-md);
+    box-shadow: var(--aui-shadow-lg);
+}
+
+.aui-table-columns-menu .aui-check-label {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.aui-table-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: var(--aui-primary-50);
+    border: 1px solid var(--aui-primary-light);
+    border-radius: var(--aui-radius-md);
+}
+
+.aui-table-bulk-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aui-primary-darker);
+}
+
+.aui-table-bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.aui-table-bulk-clear {
+    margin-left: auto;
+    padding: 2px 6px;
+    background: none;
+    border: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--aui-slate-500);
+    cursor: pointer;
+}
+
+.aui-table-bulk-clear:hover {
+    color: var(--aui-slate-800);
+}
+
+.aui-table .aui-table-select {
+    width: 44px;
+    padding-right: 0;
+}
+
+.aui-table .aui-table-select .aui-check-input {
+    margin: 0;
+    vertical-align: middle;
+}
+
+.aui-table-selectable tbody tr:has(.aui-table-select-input:checked) > td {
+    background: var(--aui-primary-50);
+}
+
+.aui-table .aui-table-col-hidden {
+    display: none;
+}
+
+/* ==========================================================================
+   Calendar
+   ========================================================================== */
+
+.aui-calendar {
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-lg);
+    overflow: hidden;
+}
+
+.aui-calendar-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--aui-border-soft);
+}
+
+.aui-calendar-title {
+    margin: 0;
+    font-family: var(--aui-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--aui-heading);
+    text-transform: capitalize;
+}
+
+.aui-calendar-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.aui-calendar-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aui-slate-700);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--aui-transition-fast), border-color var(--aui-transition-fast);
+}
+
+.aui-calendar-nav-button:hover {
+    background: var(--aui-slate-50);
+    border-color: var(--aui-slate-300);
+}
+
+.aui-calendar-nav-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-calendar-weekdays,
+.aui-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.aui-calendar-weekdays {
+    background: var(--aui-surface-muted);
+    border-bottom: 1px solid var(--aui-border-soft);
+}
+
+.aui-calendar-weekdays > span {
+    padding: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--aui-text-muted);
+}
+
+.aui-calendar-weekday-short {
+    display: none;
+}
+
+.aui-calendar-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aui-calendar-day {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    min-height: 108px;
+    padding: 6px;
+    border-right: 1px solid var(--aui-border-soft);
+    border-bottom: 1px solid var(--aui-border-soft);
+}
+
+.aui-calendar-day:nth-child(7n) {
+    border-right: 0;
+}
+
+.aui-calendar-day:nth-last-child(-n + 7) {
+    border-bottom: 0;
+}
+
+.aui-calendar-day.is-outside {
+    background: var(--aui-surface-muted);
+}
+
+.aui-calendar-day.is-outside .aui-calendar-date {
+    color: var(--aui-slate-400);
+}
+
+.aui-calendar-date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    background: none;
+    border: 0;
+    border-radius: var(--aui-radius-full);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aui-slate-700);
+}
+
+button.aui-calendar-date {
+    cursor: pointer;
+}
+
+button.aui-calendar-date:hover {
+    background: var(--aui-slate-100);
+}
+
+button.aui-calendar-date:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-calendar-day.is-today .aui-calendar-date {
+    background: var(--aui-primary);
+    color: #fff;
+}
+
+.aui-calendar-events {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aui-calendar-event {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    padding: 2px 6px;
+    background: var(--aui-tone-soft, var(--aui-primary-light));
+    border: 0;
+    border-left: 3px solid var(--aui-tone, var(--aui-primary));
+    border-radius: var(--aui-radius-sm);
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--aui-tone-strong, var(--aui-primary-darker));
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.aui-calendar-event:hover {
+    filter: brightness(0.97);
+}
+
+.aui-calendar-event:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--aui-ring);
+}
+
+.aui-calendar-event-item.is-continued .aui-calendar-event {
+    border-left-color: transparent;
+}
+
+.aui-calendar-event-time {
+    flex-shrink: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.aui-calendar-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.aui-calendar-more {
+    align-self: flex-start;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--aui-text-muted);
+    cursor: pointer;
+}
+
+.aui-calendar-more:hover {
+    color: var(--aui-primary);
+}
+
+/* Phones: the days shrink to their number and a row of dots. */
+@media (max-width: 640px) {
+    .aui-calendar-weekday-long {
+        display: none;
+    }
+
+    .aui-calendar-weekday-short {
+        display: inline;
+    }
+
+    .aui-calendar-day {
+        align-items: center;
+        min-height: 60px;
+        padding: 4px 2px;
+    }
+
+    .aui-calendar-date {
+        align-self: center;
+    }
+
+    .aui-calendar-events {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .aui-calendar-event {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--aui-radius-full);
+        background: var(--aui-tone, var(--aui-primary));
+    }
+
+    .aui-calendar-event-time,
+    .aui-calendar-event-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
+    .aui-calendar-more {
+        font-size: 11px;
+    }
+}
+
+/* ==========================================================================
+   Sortable
+   ========================================================================== */
+
+.aui-sortable {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 48px;
+}
+
+.aui-sortable-horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.aui-sortable-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--aui-surface);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-md);
+    box-shadow: var(--aui-shadow-sm);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: box-shadow var(--aui-transition-fast), border-color var(--aui-transition-fast), opacity var(--aui-transition-fast);
+}
+
+/* With handles only the grip drags, so the rest of the item scrolls and selects as usual. */
+.aui-sortable-handles > .aui-sortable-item {
+    cursor: default;
+    touch-action: auto;
+    user-select: auto;
+}
+
+.aui-sortable-item:focus-visible,
+.aui-sortable-handle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-sortable-item.is-dragging {
+    border-color: var(--aui-primary);
+    box-shadow: var(--aui-shadow-lg);
+    opacity: 0.85;
+    cursor: grabbing;
+}
+
+.aui-sortable-item.is-grabbed {
+    border-color: var(--aui-primary);
+    background: var(--aui-primary-50);
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-sortable-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--aui-radius-sm);
+    color: var(--aui-slate-400);
+    cursor: grab;
+    touch-action: none;
+}
+
+.aui-sortable-handle:hover {
+    background: var(--aui-slate-100);
+    color: var(--aui-slate-600);
+}
+
+.aui-sortable-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.aui-sortable-empty {
+    display: none;
+    padding: 14px;
+    border: 2px dashed var(--aui-border);
+    border-radius: var(--aui-radius-md);
+    font-size: 13px;
+    text-align: center;
+    color: var(--aui-text-muted);
+}
+
+.aui-sortable.is-empty > .aui-sortable-empty {
+    display: block;
+}
+
+.aui-sortable.is-disabled .aui-sortable-item,
+.aui-sortable.is-disabled .aui-sortable-handle {
+    cursor: default;
+    touch-action: auto;
+}
+
+body.aui-sorting,
+body.aui-sorting * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
+/* A kanban board: sortable lists of one group side by side. */
+.aui-kanban {
+    display: grid;
+    grid-auto-columns: minmax(240px, 1fr);
+    grid-auto-flow: column;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+}
+
+.aui-kanban-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    background: var(--aui-surface-muted);
+    border: 1px solid var(--aui-border-soft);
+    border-radius: var(--aui-radius-lg);
+}
+
+.aui-kanban-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--aui-heading);
+}
+
+.aui-kanban-column > .aui-sortable {
+    flex: 1;
+}
+
+/* ==========================================================================
+   Carousel
+   ========================================================================== */
+
+.aui-carousel {
+    position: relative;
+}
+
+.aui-carousel-viewport {
+    position: relative;
+}
+
+.aui-carousel-track {
+    display: flex;
+    gap: var(--aui-carousel-gap, 16px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--aui-radius-lg);
+}
+
+.aui-carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.aui-carousel-track:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-carousel-slide {
+    flex: 0 0 calc((100% - (var(--aui-carousel-per-view, 1) - 1) * var(--aui-carousel-gap, 16px)) / var(--aui-carousel-per-view, 1));
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.aui-carousel-slide > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--aui-radius-lg);
+}
+
+.aui-carousel-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-full);
+    box-shadow: var(--aui-shadow-md);
+    font-size: 14px;
+    color: var(--aui-slate-700);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: opacity var(--aui-transition), background var(--aui-transition-fast);
+}
+
+.aui-carousel-arrow:hover:not(:disabled) {
+    background: var(--aui-surface);
+    color: var(--aui-primary);
+}
+
+.aui-carousel-arrow:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-carousel-arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.aui-carousel-previous {
+    left: 10px;
+}
+
+.aui-carousel-next {
+    right: 10px;
+}
+
+.aui-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.aui-carousel-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.aui-carousel-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    background: var(--aui-slate-300);
+    border: 0;
+    border-radius: var(--aui-radius-full);
+    cursor: pointer;
+    transition: width var(--aui-transition), background var(--aui-transition);
+}
+
+.aui-carousel-dot.is-active {
+    width: 22px;
+    background: var(--aui-primary);
+}
+
+.aui-carousel-dot:focus-visible,
+.aui-carousel-play:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-carousel-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--aui-border);
+    border-radius: var(--aui-radius-full);
+    font-size: 10px;
+    color: var(--aui-slate-600);
+    cursor: pointer;
+}
+
+/* Phones: one card at a time, with the next one peeking in. */
+@media (max-width: 640px) {
+    .aui-carousel-multi .aui-carousel-slide {
+        flex-basis: 85%;
+    }
+
+    .aui-carousel-arrow {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   Gallery & lightbox
+   ========================================================================== */
+
+.aui-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--aui-gallery-columns, 4), minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aui-gallery-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.aui-gallery-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    aspect-ratio: 1;
+    background: var(--aui-slate-100);
+    border: 0;
+    border-radius: var(--aui-radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.aui-gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--aui-transition-slow);
+}
+
+.aui-gallery-thumb:hover img {
+    transform: scale(1.04);
+}
+
+.aui-gallery-thumb:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--aui-ring);
+}
+
+.aui-gallery-caption {
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--aui-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.aui-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 64px;
+    background: rgba(2, 6, 23, 0.92);
+    touch-action: pan-y;
+}
+
+.aui-lightbox:focus {
+    outline: none;
+}
+
+.aui-lightbox-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+}
+
+.aui-lightbox-counter {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.aui-lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.aui-lightbox-image {
+    max-width: 100%;
+    max-height: calc(100% - 40px);
+    object-fit: contain;
+    border-radius: var(--aui-radius-sm);
+    user-select: none;
+}
+
+.aui-lightbox-caption {
+    max-width: 720px;
+    font-size: 14px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.aui-lightbox-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.1);
+    border: 0;
+    border-radius: var(--aui-radius-full);
+    font-size: 16px;
+    color: #fff;
+    cursor: pointer;
+    transition: background var(--aui-transition-fast);
+}
+
+.aui-lightbox-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.aui-lightbox-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+.aui-lightbox-previous,
+.aui-lightbox-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.aui-lightbox-previous {
+    left: 12px;
+}
+
+.aui-lightbox-next {
+    right: 12px;
+}
+
+@media (max-width: 640px) {
+    .aui-gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .aui-lightbox {
+        padding: 52px 8px 72px;
+    }
+
+    .aui-lightbox-previous,
+    .aui-lightbox-next {
+        top: auto;
+        bottom: 14px;
+        transform: none;
+    }
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 

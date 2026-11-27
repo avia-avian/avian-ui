@@ -38,8 +38,8 @@ building. Never add a CDN tag for the package assets.
 
 **Components.** Use the anonymous components rather than hand-written markup:
 
-- general: `button`, `button-group`, `toolbar`, `card`, `stat`, `badge`, `alert`, `table` (+ `table.row`), `datalist` (+ `datalist.item`), `timeline` (+ `timeline.item`), `pagination`, `page-header`, `breadcrumbs` (+ `breadcrumbs.item`), `empty`, `avatar`, `avatar-group`, `description-list` (+ `description-list.item`), `copy-button`, `tree`, `command` (+ `command.group`, `command.item`), `progress`, `spinner`, `skeleton` (+ `skeleton.table`), `kbd`, `stepper`, `divider`, `accordion` (+ `accordion.item`), `modal`, `drawer`, `confirm`, `toasts`, `dropdown` (+ `dropdown.item`), `popover`, `tooltip`, `tabs` (+ `tabs.panel`)
-- form: `form`, `field`, `label`, `error`, `hint`, `input`, `textarea`, `editor`, `select`, `searchable-select` (+ `searchable-select.option`), `multi-select` (+ `multi-select.option`), `checkbox`, `radio`, `switch`, `slider`, `filter-chip` (+ `filter-chip.group`), `file`, `datepicker`, `date-range`, `wizard` (+ `wizard.step`)
+- general: `button`, `button-group`, `toolbar`, `card`, `stat`, `badge`, `alert`, `table` (+ `table.row`, `table.select`), `datalist` (+ `datalist.item`), `timeline` (+ `timeline.item`), `pagination`, `page-header`, `breadcrumbs` (+ `breadcrumbs.item`), `empty`, `avatar`, `avatar-group`, `description-list` (+ `description-list.item`), `copy-button`, `tree`, `command` (+ `command.group`, `command.item`), `progress`, `spinner`, `skeleton` (+ `skeleton.table`), `kbd`, `stepper`, `divider`, `accordion` (+ `accordion.item`), `modal`, `drawer`, `confirm`, `toasts`, `dropdown` (+ `dropdown.item`), `popover`, `tooltip`, `tabs` (+ `tabs.panel`), `calendar`, `sortable` (+ `sortable.item`), `carousel` (+ `carousel.slide`), `gallery`
+- form: `form`, `field`, `label`, `error`, `hint`, `input`, `textarea`, `editor`, `select`, `searchable-select` (+ `searchable-select.option`), `multi-select` (+ `multi-select.option`), `checkbox`, `radio`, `switch`, `slider`, `filter-chip` (+ `filter-chip.group`), `file`, `datepicker`, `date-range`, `wizard` (+ `wizard.step`), `number`, `currency`, `tags`, `otp`, `color`, `rating`
 
 Form controls render their own label, hint and validation message from `name`
 (or the `wire:model` property when there is no `name`), and repopulate from old
@@ -138,7 +138,21 @@ For action feedback, place `<x-avian::toasts />` once in the layout and flash
 (`back()->with('success', 'Saved.')`), or `toast` with
 `['variant', 'title', 'message']`. From Livewire:
 `$this->dispatch('aui-toast', message: '...', variant: 'success')`; from JS:
-`AvianUI.toast('...', 'success')`. Never hand-roll a flash-message banner.
+`AvianUI.toast('...', 'success')`. The helper chains on redirects and adds
+rather than replaces: `return back()->toast('Saved.')`,
+`->toast('Low stock', 'warning', title: 'Heads up')`, or
+`AvianUi::toast('...', now: true)` (facade `AvianUi\AvianUi\Facades\AvianUi`) to
+show it without a redirect. Never hand-roll a flash-message banner.
+
+**More inputs.** Use `number` (− / + stepper, `min` / `max` / `step`) instead
+of a bare `type="number"`, and `currency` for money: it formats as typed and
+submits a plain number (validate `numeric`), with symbol and separators from
+the `avian-ui.currency` config (Rupiah by default). `tags` submits `name[]`
+(validate `name.*`), `otp` submits one `name` and fires `aui-otp-complete`,
+`color` submits `#rrggbb`, `rating` submits an integer (or `readonly` shows a
+fractional score). `<x-avian::file dropzone multiple :max-size="2048">` is a
+drop area with previews and Livewire upload progress. All bind `wire:model`.
+Time pickers are `<x-avian::datepicker mode="time">`.
 
 Use `drawer` (same events as `modal`: `modal="name"` on a button,
 `aui-modal-open`, `hide()`) for filters or quick-edit side panels, `stat` for
@@ -219,6 +233,23 @@ For wide or long tables, freeze rows and columns instead of hand-writing
 `sticky-columns-end` pin that many columns at either side. Grouped headings
 in a `head` slot (`colspan` / `rowspan`) freeze with their columns.
 
+For index pages, use the table's data-table tools instead of hand-written
+filter bars: `search` and `:per-page="[10, 25, 50]"` render a GET form that
+keeps the query string (Livewire: `search-model`, `per-page-model`);
+`selectable` plus `<x-avian::table.select :value="$row->id" />` in each row
+gives checkboxes submitting `selected[]`, a `bulk` slot shown while rows are
+chosen (Alpine `selected` holds the ids; `selection-model` binds Livewire);
+`column-toggle` lets users hide columns (headings as arrays take `hidden` or
+`'hideable' => false`); the `toolbar` slot holds extra buttons.
+
+**Calendars, boards and media.** `<x-avian::calendar :events="$events">`
+(events: `title`, `start`, `end`, `color`, `url`, `id`) for schedules, paging
+by `?month=Y-m` or `month-model`. `<x-avian::sortable name="order">` with
+`sortable.item :value` for drag-to-reorder lists; lists sharing a `group`
+inside `aui-kanban` / `aui-kanban-column` make a kanban board that dispatches
+`aui-sort`. `carousel` (+ `carousel.slide`) for banners and card rows,
+`gallery :images` for photo grids with a lightbox.
+
 **Paginated lists and grids.** For records that read better as cards
 (products, files, people), use `datalist`: same `paginator` and empty-state
 props as `table`, plus a list/grid toggle. `view` sets the initial layout,
@@ -284,6 +315,9 @@ Read before executing:
 - Return `<x-avian::skeleton.table>` from a lazy Livewire component's `placeholder()` instead of a spinner.
 - Render an audit log or order history with `<x-avian::timeline>` and `timeline.item`, passing the model's date as `time` with `relative`.
 - Theme an application by defining `--aui-primary` in the app stylesheet rather than editing the package CSS.
+- Replace a Rupiah text input plus `str_replace('.', '', $request->price)` with `<x-avian::currency name="price">` and a plain `numeric` rule.
+- Add `search`, `:per-page`, `selectable` and a `bulk` delete button to an index table instead of a custom filter form and checkbox script.
+- Let users reorder steps with `<x-avian::sortable name="steps">` and save `$request->input('steps')` as the new order.
 
 ## Anti-patterns
 
@@ -293,3 +327,5 @@ Read before executing:
 - do not hardcode brand colors in views; use the design tokens
 - do not add per-component color classes (`.aui-badge-brand`); pick a palette color or override its `--aui-{color}` tokens
 - do not publish the package views to tweak one component when a prop, a slot or a token override does the job
+- do not strip thousands separators server-side for `currency`; it already submits a plain number
+- do not pull in SortableJS, Swiper or a lightbox library for what `sortable`, `carousel` and `gallery` cover

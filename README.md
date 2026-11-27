@@ -263,6 +263,7 @@ bound property for its id and its error lookup.
 | `search-placeholder`, `empty-text` | searchable-select, multi-select | Copy for the search box and empty state |
 | `search-model`, `search-debounce` | searchable-select, multi-select | Livewire property that receives the search term, so the server filters `options` |
 | `clearable`, `taggable`, `create-text` | searchable-select, multi-select | Reset button; accept free-typed values (`:term` in `create-text` is replaced) |
+| `searchable` | searchable-select | `false` hides the search box for a short list; keyboard type-ahead still works |
 | `max` | multi-select | Cap how many values can be picked  |
 | `inline` | checkbox, radio | Lay several out on one line |
 | `mode` (incl. `time`), `enable-time`, `time-24hr`, `date-format`, `min-date`, `max-date`, `min-time`, `max-time` | datepicker | Flatpickr config, read from `data-fp-*` attributes |
@@ -730,13 +731,14 @@ Available components: `accordion` (+ `accordion.item`), `alert`, `avatar`, `avat
 `description-list` (+ `description-list.item`),
 `divider`, `drawer`, `dropdown` (+ `dropdown.item`), `empty`, `kbd`, `page-header`,
 `pagination`, `popover`, `progress`, `scripts`, `skeleton` (+ `skeleton.table`), `spinner`, `stat`,
-`stepper`, `styles`, `table` (+ `table.row`), `timeline` (+ `timeline.item`), `toasts`, `toolbar`, `tooltip`, `tree`,
+`stepper`, `styles`, `table` (+ `table.row`, `table.select`), `timeline` (+ `timeline.item`), `toasts`, `toolbar`, `tooltip`, `tree`,
+`calendar`, `sortable` (+ `sortable.item`), `carousel` (+ `carousel.slide`), `gallery`,
 `datalist` (+ `datalist.item`), `tabs` (+ `tabs.panel`),
 `modal`, plus the form set `form`, `field`, `label`, `error`, `hint`, `input`,
 `textarea`, `editor`, `select`, `searchable-select` (+ `searchable-select.option`),
 `multi-select` (+ `multi-select.option`), `checkbox`, `radio`, `switch`,
 `slider`, `filter-chip` (+ `filter-chip.group`), `file`, `datepicker`, `date-range`,
-`wizard` (+ `wizard.step`).
+`wizard` (+ `wizard.step`), `number`, `currency`, `tags`, `otp`, `color` and `rating`.
 
 Pass `collapsible` to let the viewer fold a card into its header. A chevron
 appears in the header, and clicking the header outside its actions toggles it
@@ -1115,6 +1117,136 @@ form (every step) is sent at once, by a plain form or `wire:submit`.
 </form>
 ```
 
+#### Numbers, money, tags, codes, colours and ratings
+
+`<x-avian::number>` is a native number input between − and + buttons that
+step it by `step`, stop at `min` / `max` and repeat while held.
+`<x-avian::currency>` groups thousands as it is typed ("1.250.000") and
+submits a plain number through a hidden input, so the controller validates it
+with `numeric`. Its symbol and separators default to the `currency` config
+(Rupiah: `Rp`, `.`, `,`, no decimals) and can be set per field:
+
+```blade
+<x-avian::number name="quantity" label="Quantity" :min="1" :max="99" :value="1" />
+<x-avian::currency name="price" label="Price" :value="$product->price" />
+<x-avian::currency name="total" symbol="$" thousands="," decimal="." :precision="2" />
+```
+
+`<x-avian::tags>` turns typed words into chips (Enter or comma) and submits
+`name[]`; `:max` caps them and `:suggestions` offers values to pick.
+`<x-avian::otp>` is a one-time code field with a box per character that
+fills itself from a paste or the phone's SMS autofill, submits the whole code
+as `name`, and dispatches `aui-otp-complete` once it is full.
+`<x-avian::color>` pairs the browser's colour picker with a hex box and
+optional `:swatches`. `<x-avian::rating>` is a row of star radios, or a
+read-only score with fractions:
+
+```blade
+<x-avian::tags name="keywords" label="Keywords" :suggestions="['Interior', 'Exterior', 'Waterproof']" />
+<x-avian::otp name="code" label="Verification code" x-on:aui-otp-complete="$el.closest('form').requestSubmit()" />
+<x-avian::color name="brand_color" label="Brand colour" :swatches="['#008d4c', '#0a1f42', '#f59e0b']" />
+<x-avian::rating name="score" label="How was the delivery?" clearable />
+<x-avian::rating :value="4.5" readonly show-value />
+```
+
+The datepicker already covers time and date-time fields
+(`mode="time"`, `enable-time`).
+
+`<x-avian::file dropzone>` turns the file input into a drop area that lists
+the chosen files with their sizes and image previews, each removable before
+the form is sent. With `multiple`, new files add to the list. `max-size` (KB)
+and `accept` are checked as files arrive, and with Livewire the drop area
+shows the upload progress:
+
+```blade
+<x-avian::file name="photos[]" label="Photos" dropzone multiple accept="image/*" :max-size="2048" />
+```
+
+All of them bind with `wire:model`.
+
+#### Data tables
+
+`<x-avian::table>` grows data-table tools on request: `search` adds a search
+box and `:per-page="[10, 25, 50]"` a page-size picker, both submitted as a
+GET form that keeps the other query parameters (bind them to Livewire with
+`search-model` / `per-page-model` instead). `selectable` adds a checkbox
+column (`<x-avian::table.select :value="$id" />` in each row) and a bar with
+the `bulk` slot while rows are chosen; the checkboxes submit `selected[]`,
+Alpine's `selected` holds the ids, and `selection-model` binds them to
+Livewire. `column-toggle` adds a menu to show and hide columns, remembered in
+the browser. The `toolbar` slot adds your own buttons to the same row.
+
+```blade
+<form method="POST" action="{{ route('orders.bulk-destroy') }}">
+    @csrf
+    <x-avian::table
+        :headers="[['label' => 'Order', 'sort' => 'number'], 'Customer', ['label' => 'Notes', 'hidden' => true]]"
+        :paginator="$orders"
+        search
+        :per-page="[10, 25, 50]"
+        selectable
+        column-toggle
+    >
+        <x-slot:bulk>
+            <x-avian::button type="submit" size="sm" variant="danger">Delete</x-avian::button>
+        </x-slot:bulk>
+
+        @foreach ($orders as $order)
+            <tr>
+                <x-avian::table.select :value="$order->id" />
+                <td>{{ $order->number }}</td>
+                <td>{{ $order->customer->name }}</td>
+                <td>{{ $order->notes }}</td>
+            </tr>
+        @endforeach
+    </x-avian::table>
+</form>
+```
+
+#### Calendar
+
+`<x-avian::calendar :events="$events" />` draws a month with events placed on
+their days: each has a `title`, a `start`, optionally an inclusive `end`, a
+`color`, a `url` and an `id` (arrays or Eloquent models). The arrows move
+through `?month=Y-m`, or set a Livewire property with `month-model`. Clicking
+an event without a url dispatches `aui-calendar-event`, and with `selectable`
+clicking a day dispatches `aui-calendar-day`.
+
+#### Sortable lists and kanban boards
+
+`<x-avian::sortable>` with `<x-avian::sortable.item :value="$id">` children
+is dragged into order by mouse, touch or keyboard (Space, arrows, Space) and
+submits `name[]` in the new order, or binds it with `wire:model`. Lists that
+share a `group` trade items, which with the `aui-kanban` and
+`aui-kanban-column` classes makes a kanban board; each drop dispatches
+`aui-sort` with `{ value, item, from, to }`.
+
+```blade
+<div class="aui-kanban">
+    @foreach (['todo' => 'To do', 'doing' => 'In progress', 'done' => 'Done'] as $status => $title)
+        <div class="aui-kanban-column">
+            <h3 class="aui-kanban-title">{{ $title }}</h3>
+            <x-avian::sortable group="tasks" id="{{ $status }}" handle x-on:aui-sort="$wire.move($event.detail)">
+                @foreach ($tasks[$status] as $task)
+                    <x-avian::sortable.item :value="$task->id" :label="$task->title" wire:key="task-{{ $task->id }}">
+                        {{ $task->title }}
+                    </x-avian::sortable.item>
+                @endforeach
+            </x-avian::sortable>
+        </div>
+    @endforeach
+</div>
+```
+
+#### Carousel and gallery
+
+`<x-avian::carousel>` scrolls `carousel.slide`s on a swipeable scroll-snap
+track with arrows and dots; `:per-view` shows several at once, and
+`autoplay` (ms) pauses on hover and focus, adds a pause button, and stays off
+for reduced motion. `<x-avian::gallery :images="$images" />` shows a grid of
+thumbnails (`src`, `thumb`, `alt`, `caption`) that open in a full-screen
+lightbox with keyboard and swipe navigation.
+
 ### 5. Modals, dropdowns and tabs
 
 ```blade
@@ -1231,6 +1363,16 @@ toasts open), `max`, and `:flash="false"` to ignore the session:
 return back()->with('success', 'Order saved.');
 return back()->with('toast', ['variant' => 'warning', 'title' => 'Low stock', 'message' => 'Only 3 left.']);
 
+// The helper: chain it on a redirect, or call the facade from anywhere.
+// Each call adds a toast, so several can be queued for one redirect.
+return back()->toast('Order saved.');
+return redirect()->route('orders.index')->toast('Only 3 left.', 'warning', title: 'Low stock', duration: 0);
+
+use AvianUi\AvianUi\Facades\AvianUi;
+
+AvianUi::toast('Order saved.');                  // flashed for the next request
+AvianUi::toast('Import finished.', 'info', now: true); // shown on this request, without a redirect
+
 // Livewire, without a redirect
 $this->dispatch('aui-toast', message: 'Order saved.', variant: 'success');
 ```
@@ -1293,7 +1435,9 @@ the server renders the items. An item with `href` navigates (`navigate` adds
 The Alpine components registered by the package are `auiModal`, `auiConfirm`, `auiToasts`,
 `auiDropdown`, `auiTabs`, `auiAccordion`, `auiDismiss`, `auiFile`,
 `auiDatalist`, `auiSearchableSelect`, `auiMultiSelect`, `auiSlider`, `auiTableRow`,
-`auiTooltip`, `auiPopover`, `auiWizard`, `auiDateRange`, `auiCopy`, `auiTree` and `auiCommand`. The modal
+`auiTooltip`, `auiPopover`, `auiWizard`, `auiDateRange`, `auiCopy`, `auiTree`, `auiCommand`,
+`auiTable`, `auiNumber`, `auiCurrency`, `auiTags`, `auiOtp`, `auiColor`, `auiRating`,
+`auiSortable`, `auiCarousel` and `auiGallery`. The modal
 releases the body scroll lock on `livewire:navigating`, so `wire:navigate`
 never strands a locked page.
 
@@ -1314,6 +1458,13 @@ return [
         'enabled' => null,          // the documentation page; null = everywhere but production
         'path' => 'avian-ui',       // at /avian-ui
         'middleware' => ['web'],    // add 'auth' to keep it private
+    ],
+
+    'currency' => [                 // defaults for <x-avian::currency>
+        'symbol' => 'Rp',
+        'thousands' => '.',
+        'decimal' => ',',
+        'precision' => 0,
     ],
 ];
 ```

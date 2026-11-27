@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added
+
+- A toast helper: `return back()->toast('Order saved.')` on any redirect, or `AvianUi::toast($message, $variant, title:, duration:, now:)` from anywhere. Each call adds a toast instead of replacing the last, and `now: true` shows it on the current request. Flashed toasts keep their `duration`.
+- `number`: a number input between − / + buttons that step from `min`, stop at the bounds and repeat while held.
+- `currency`: a money field that groups thousands as it is typed and submits a plain number through a hidden input. The symbol, separators and decimals default to the new `currency` config (Rupiah).
+- `tags`: free-text chips submitted as `name[]`, with paste splitting, `max` and `suggestions`.
+- `otp`: a one-time code field with a box per character, paste and SMS autofill, `mask`, `group`, and an `aui-otp-complete` event.
+- `color`: the browser's colour picker beside a hex box, with preset `swatches`.
+- `rating`: star radios with hover preview and `clearable`, or a read-only score with fractional stars.
+- `file` takes `dropzone`: a drop area listing the files with sizes and image previews, removable one by one, with `max-size` and `accept` checked on arrival and Livewire upload progress.
+- `table` data-table tools: `search` and `per-page` (a GET form keeping the query, or `search-model` / `per-page-model` under Livewire), `selectable` with `table.select` checkboxes, a `bulk` actions bar and `selection-model`, a `column-toggle` menu remembered in the browser, and a `toolbar` slot.
+- `calendar`: a month view with timed, multi-day and coloured events, "+N more" overflow, month navigation by query string or Livewire property, and `aui-calendar-event` / `aui-calendar-day` events.
+- `sortable` (+ `sortable.item`): drag to reorder by mouse, touch or keyboard, submitting `name[]` in order or binding with `wire:model`; lists sharing a `group` make a kanban board (`aui-kanban` classes) and dispatch `aui-sort`.
+- `carousel` (+ `carousel.slide`): a scroll-snap carousel with arrows, dots, `per-view`, `loop` and accessible `autoplay`.
+- `gallery`: a thumbnail grid opening a full-screen lightbox with keyboard and swipe navigation.
+- `searchable-select` takes `:searchable="false"` to hide the search box for a short list, keeping keyboard type-ahead.
+
+### Fixed
+
+- `searchable-select` no longer fires `input` / `change` when the option that is already selected is picked again, so it no longer submits a form or sends a Livewire request for nothing.
+
 ## [v1.2.0](https://github.com/avia-avian/avian-ui/compare/v1.1.0...v1.2.0) - 2026-10-28
 
 ### Added

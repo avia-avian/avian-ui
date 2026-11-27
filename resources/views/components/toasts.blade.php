@@ -9,6 +9,13 @@
         return back()->with('success', 'Order saved.');
         return back()->with('toast', ['variant' => 'warning', 'title' => 'Heads up', 'message' => 'Stock is low.']);
 
+    Or with the helper, which adds to the toasts instead of replacing them:
+
+        return back()->toast('Order saved.');
+        return back()->toast('Stock is low.', 'warning', title: 'Heads up');
+        AvianUi::toast('Order saved.');               // the facade, from anywhere
+        AvianUi::toast('Imported.', 'info', now: true); // shown on this request, no redirect
+
     From JavaScript, Alpine or Livewire:
 
         AvianUI.toast('Order saved.', 'success')

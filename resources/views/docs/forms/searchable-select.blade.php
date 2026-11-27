@@ -9,6 +9,7 @@
         ['search-model', 'string|null', 'null', 'Livewire only: property that receives the search term, so the server filters `options`.'],
         ['search-debounce', 'string', "'250ms'", 'Debounce for the search-model request.'],
         ['clearable', 'bool', 'false', 'Adds a × button (and Backspace / Delete on the trigger) that resets the value.'],
+        ['searchable', 'bool', 'true', 'Set :searchable="false" to hide the search box for a short list. The arrow keys and type-ahead still work.'],
         ['taggable', 'bool', 'false', 'Lets the user pick a typed value that is not in the list; reopening prefills the search box with the current label so it can be edited.'],
         ['create-text', 'string', "'Add \":term\"'", 'Row text offering the typed value in taggable mode; `:term` is replaced.'],
         ['label', 'string|null', 'null', 'Label shown above the control.'],

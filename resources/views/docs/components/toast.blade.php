@@ -33,6 +33,22 @@
                 BLADE,
         ],
         [
+            'title' => 'The toast helper',
+            'text' => 'Chain ->toast() on a redirect, or call the facade from a controller, an action or a listener. Each call adds a toast rather than replacing the last, and now: true shows it on the current request without a redirect.',
+            'code' => <<<'BLADE'
+                return back()->toast('Order saved.');
+
+                return redirect()->route('orders.index')
+                    ->toast('Order saved.')
+                    ->toast('Only 3 items left.', 'warning', title: 'Low stock', duration: 0);
+
+                use AvianUi\AvianUi\Facades\AvianUi;
+
+                AvianUi::toast('Import finished.', 'info');
+                AvianUi::toast('Showing archived orders.', 'neutral', now: true);
+                BLADE,
+        ],
+        [
             'title' => 'From Livewire',
             'text' => 'Dispatch the `aui-toast` browser event with named params — no redirect needed.',
             'code' => <<<'BLADE'

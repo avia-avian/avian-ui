@@ -46,6 +46,10 @@
             @endforeach
         </x-avian::searchable-select>
 
+    `:searchable="false"` hides the search box for a short list (a page size,
+    a status): the box stays in the dropdown, out of sight, so the arrow keys
+    and type-ahead still work from the keyboard.
+
     `clearable` adds a × button to the trigger that resets the value to an
     empty string (Backspace / Delete on the focused trigger does the same).
 
@@ -76,6 +80,7 @@
     'searchModel' => null,
     'searchDebounce' => '250ms',
     'clearable' => false,
+    'searchable' => true,
     'taggable' => false,
     'createText' => 'Add ":term"',
     'hint' => null,
@@ -191,7 +196,7 @@
                 :style="{ top: top + 'px', left: left + 'px', width: width + 'px', maxHeight: maxHeight + 'px' }"
                 x-on:keydown.escape.prevent.stop="close(); $refs.trigger.focus()" x-on:keydown.down.prevent="move(1)"
                 x-on:keydown.up.prevent="move(-1)" x-on:keydown.enter.prevent="chooseHighlighted()" role="listbox">
-                <div class="aui-combobox-search">
+                <div @class(['aui-combobox-search', 'aui-sr-only' => ! $searchable])>
                     <i class="fas fa-search" aria-hidden="true"></i>
                     @if ($searchModel)
                         <input type="text" x-ref="search" class="aui-combobox-search-input"
